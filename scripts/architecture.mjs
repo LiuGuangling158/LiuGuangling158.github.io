@@ -156,3 +156,13 @@ for(const dir of snapshot?['.understand-anything','public/architecture']:['dist/
  for(const [file,obj] of [['knowledge-graph',graph],['meta',meta]])writeFileSync(dir+'/'+file+'.json',JSON.stringify(obj,null,2)+'\n');
 }
 console.log({files:byPath.size,posts:count,nodes:nodes.length,edges:edges.length,layers:graph.layers.length});
+
+if (!snapshot) {
+  // GitHub Pages caches the shell and each JSON response independently.
+  const version=hash.slice(0,12);
+  const root='dist/architecture/';
+  const html=read(root+'index.html');
+  const date=new Date(now).toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'}).slice(0,16);
+  const bar='<div id="build-info"><a href="/">← 博客</a><strong>网站架构</strong><span>'+graph.layers.length+' 层 · '+count+' 篇笔记</span><span class="wide">'+nodes.length+' 个节点 · '+edges.length+' 条关联</span><time datetime="'+now+'"><span class="wide">更新于 '+date+' (UTC+7) · </span>'+version.slice(0,7)+'</time></div>';
+  writeFileSync(root+'index.html',html.replace('data-release="current"','data-release="'+version+'"').replace('<div id="build-info" hidden></div>',bar));
+}

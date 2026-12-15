@@ -10,6 +10,8 @@ interface Props {
 const { variant = 'default' } = Astro.props;
 const isHero = variant === 'hero';
 
+const dashboard = new URL(site.dashboardUrl, site.url);
+dashboard.searchParams.set('v', process.env.GITHUB_SHA?.slice(0,12) || 'current');
 const nav = [
   { href: '/', label: '首页' },
   { href: '/blog/', label: '博客' },
@@ -17,7 +19,7 @@ const nav = [
   { href: '/categories/', label: '分类' },
   { href: '/links/', label: '外链' },
   { href: '/about/', label: '关于' },
-  { href: site.dashboardUrl, label: '网站架构', external: true },
+  { href: dashboard.href, label: '网站架构', external: true },
 ];
 
 const current = Astro.url.pathname;

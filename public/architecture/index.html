@@ -11,6 +11,24 @@
       href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <script data-release="current">
+      // Only version requests for this dashboard's static data files.
+      (() => {
+        const version = document.currentScript.dataset.release;
+        const get = window.fetch.bind(window);
+        const files = new Set(['knowledge-graph.json','config.json','meta.json']);
+        window.fetch = (input,options) => {
+          if (typeof input === 'string') {
+            const url = new URL(input, location.href);
+            if (url.origin === location.origin && files.has(url.pathname.slice('/architecture/'.length)) && url.pathname.startsWith('/architecture/')) {
+              url.searchParams.set('v',version);
+              return get(url,options);
+            }
+          }
+          return get(input,options);
+        };
+      })();
+    </script>
     <script type="module" crossorigin src="/architecture/assets/index-OQ-un0tu.js"></script>
     <link rel="modulepreload" crossorigin href="/architecture/assets/react-vendor-BVoutfaX.js">
     <link rel="modulepreload" crossorigin href="/architecture/assets/xyflow-CYMCcsWN.js">
@@ -19,8 +37,18 @@
     <link rel="modulepreload" crossorigin href="/architecture/assets/graphology-BgTy_cc3.js">
     <link rel="stylesheet" crossorigin href="/architecture/assets/xyflow-BZV40eAE.css">
     <link rel="stylesheet" crossorigin href="/architecture/assets/index-CW_TAmYz.css">
+    <style>
+      #build-info{display:flex;align-items:center;gap:16px;box-sizing:border-box;padding:0 18px;height:36px;font:13px system-ui,sans-serif;background:#20243b;color:#e3e7ff;white-space:nowrap}
+      #build-info a{color:#fff;text-decoration:none}
+      #build-info a:hover{text-decoration:underline}
+      #build-info time{margin-left:auto;color:#ced5ff;font-size:12px}
+      #build-info:not([hidden])+#root .h-screen{height:calc(100dvh - 36px)}
+      #build-info[hidden]{display:none}
+      @media(max-width:650px){#build-info{font-size:12px;gap:10px;padding:0 10px}#build-info .wide{display:none}}
+    </style>
   </head>
   <body>
+    <div id="build-info" hidden></div>
     <div id="root"></div>
   </body>
 </html>
