@@ -1,4 +1,6 @@
 ---
+import Companion from '../components/Companion.astro';
+import { skills } from '../config/skills';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSlideshow from '../components/HeroSlideshow.astro';
 import SkillBadges from '../components/SkillBadges.astro';
@@ -11,6 +13,8 @@ const tracks = [...new Set(posts.map(topic))].map(name => ({
 })).sort((a,b) => b.count - a.count);
 ---
 <BaseLayout>
+  <Companion />
+  <div id="home-guide" hidden data-skills={JSON.stringify(skills)} data-posts={JSON.stringify(posts.map(p=>[p.data.title,'/blog/'+p.id+'/',topic(p)]))}></div>
   <HeroSlideshow />
   <div class="library-grid" id="blog-main">
     <section>

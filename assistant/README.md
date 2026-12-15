@@ -1,6 +1,6 @@
 # 小流光接入说明
 
-生产环境使用 GitHub OAuth 和 Cloudflare Workers，只有站长账号获准调用模型。前端使用 public/assistant，文章通过 PostLayout 加载 Companion。密钥通过 Wrangler Secrets 配置。
+生产环境使用 GitHub OAuth 和 Cloudflare Workers，只有站长账号获准调用模型。前端使用 public/assistant，首页和文章页分别通过 index 和 PostLayout 加载 Companion。密钥通过 Wrangler Secrets 配置。
 
 ## 新环境配置（当前环境已初始化）
 
@@ -10,8 +10,8 @@
 4. 把 Worker 的 HTTPS 地址（无末尾斜杠）和公开 Client ID 填入 public/assistant/config.js 的 api 和 clientId。在站点根目录执行 npm run build。发布前端后用站长账号测试授权、发送和退出，另用未授权账号确认拒绝。可先上线空配置的回调页。
 5. 本地运行 node assistant/test.mjs（Node 24）使用内存 SQLite 和模拟请求测试，无外部调用。
 
-## 数据与额度
+## 登录与用量
 
-会话只在当前标签页使用，8 小时到期。D1 保存会话摘要、用户 ID 和调用时间，不记录问题与答案。过期记录在后续登录或调用时清理。登录跳转时暂存选段和问题。发送时附上文章标题、最多 3000 字的选段或当前段落和最近一轮问答摘要。不要发送机密内容。
+只有站长可调用模型。会话保存在当前标签页，8 小时后到期。D1 保存会话摘要、用户 ID 和过期时间，不再记录调用次数。单次回答最多 1024 tokens，应用不设每分钟或每日次数上限。模型按实际用量计费。
 
-仅限一个站长 ID，每分钟最多 5 次，曼谷时间每天最多 40 次，每次最多输出 1024 tokens。服务端先记次数再请求模型，失败也计次。次数上限不等于金额上限。需要停用时可撤下服务端模型密钥。
+首页的四项介绍和笔记检索在浏览器中完成。登录后主动发送问题才会把问题、当前页面资料和上一轮对话摘要传给模型。

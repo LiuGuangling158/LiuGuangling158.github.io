@@ -38,7 +38,63 @@ function dock(){
  pet.style.left=pet.style.top='';
 }
 window.addEventListener('resize',dock);
+const home=document.getElementById('home-guide');
+const posts=home?JSON.parse(home.dataset.posts):[];
+const skills=home?JSON.parse(home.dataset.skills):[];
+const guides=[
+ ['网站架构','从写作到阅读，文章先以 Markdown 或 MDX 文件保存在 src/content/blog/。推送到 main 后，GitHub Actions 用 Astro 构建静态页面，再发布到 GitHub Pages。\n\n只有需要 AI 问答时，浏览器才会把问题交给 Cloudflare Worker。它核验站长身份后调用 DeepSeek，D1 负责保存登录会话。',[['查看网站架构图','/architecture/']]],
+ ['建站技术','页面用 Astro 组件和 TypeScript 组织，Tailwind CSS 与自定义样式负责布局。搜索在浏览器里读取构建时生成的全文索引，评论由 Giscus 接入 GitHub Discussions。\n\n我的表情用一张六格立绘切换，聊天交互用 JavaScript 实现，登录用 GitHub OAuth，回答由 DeepSeek Flash 生成。',[['浏览文章归档','/blog/'],['查看网站架构图','/architecture/']]],
+ ['找学习笔记','全站有 '+posts.length+' 篇文章。按主题复习可以进学习专题，记得月份就去归档看日历。也可以在下面搜标题，或点「搜全文」查正文。',[['文章归档','/blog/'],['学习专题','/series/'],['分类目录','/categories/']]],
+ ['博主技术栈','博主在首页列出了这些技术和工具。\n'+[
+ ['后端和数据',['Java','Spring Boot','Python','FastAPI','MySQL','Redis']],
+ ['AI 应用',['LangChain','LangGraph']],
+ ['网页开发',['HTML','CSS','JavaScript']],
+ ['部署和开发方式',skills.filter(s=>!['Java','Spring Boot','Python','FastAPI','MySQL','Redis','LangChain','LangGraph','HTML','CSS','JavaScript'].includes(s))]
+ ].map(([label,items])=>[label,items.filter(v=>skills.includes(v))]).filter(([,items])=>items.length).map(([label,items])=>label+' · '+items.join('、')).join('\n'),[['关于博主','/about/'],['浏览学习专题','/series/']]]
+];
+function links(node,items){
+ const box=document.createElement('div');box.className='guide-links';
+ for(const [label,url] of items){
+  const a=document.createElement('a');a.href=url;a.textContent=label;box.append(a)
+ }
+ node.append(box);return box
+}
+function matching(q){
+ const tokens=q.toLowerCase().replace(/(我的|博主的?|作者的?|这个|什么|关于|一篇|帮我|学习|笔记|文章|在哪|位置|有没有|技术栈|网站架构|博客架构|如何|怎么|哪些|相关|介绍|一下)/g,' ').replace(/k8s/g,'kubernetes').match(/[a-z0-9+#.]+|[\u4e00-\u9fff]+/g)||[];
+ if(!tokens.length&&q.trim().length<=6)tokens.push(q.trim().toLowerCase());
+ const terms=[...new Set(tokens.flatMap(t=>/^[\u4e00-\u9fff]{3,}$/.test(t)?[t,...Array.from({length:t.length-1},(_,i)=>t.slice(i,i+2))]:[t]))];
+ return posts.map(p=>[p,terms.reduce((score,t)=>score+(p[0].toLowerCase().includes(t)?3:p[2].toLowerCase().includes(t)?1:0),0)])
+  .filter(([,score])=>score>0).sort((a,b)=>b[1]-a[1]).map(([p])=>p)
+}
+function showGuide(index){
+ const [label,text,items]=guides[index];
+ bubble(label,true);pose(index===2?1:3);
+ const msg=bubble(text);links(msg,items);last=label+'\n'+text;
+ if(index===2){
+  const search=document.createElement('input');search.type='search';search.maxLength=80;search.placeholder='搜标题或专题，如 K8s、RAG';search.className='guide-search';search.setAttribute('aria-label','查找学习笔记');msg.append(search);
+  const results=document.createElement('div');msg.append(results);
+  search.oninput=()=>{
+   const q=search.value.trim();results.replaceChildren();
+   const found=q?matching(q):posts;
+   if(!found.length)results.textContent='标题里没找到，试试搜全文。';
+   links(results,[...found.slice(0,3),...(q?[['搜全文 · '+q,'/blog/?q='+encodeURIComponent(q)]]:[])]);
+   reply.scrollTop=reply.scrollHeight
+  };
+  search.oninput();search.focus({preventScroll:true})
+ }
+ reply.scrollTop=reply.scrollHeight
+}
+if(home){
+ const chips=$('.chips');chips.classList.add('home');chips.replaceChildren();
+ guides.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>showGuide(i);chips.append(b)});
+ input.placeholder='问问小流光，或点上方导览';
+}
 function capture(){
+ if(home){
+  context=guides.map(([name,text,items])=>name+' '+text+' '+items.map(v=>v.join(' ')).join(' ')).join('\n');
+  $('#source').textContent='首页导览 · '+posts.length+' 篇文章 · 技术栈与架构';
+  $('.sourceBox').hidden=true;return
+ }
  const blocks=[...body.querySelectorAll('h2,h3,p,pre,li,table')];
  const index=blocks.findIndex(b=>b.getBoundingClientRect().bottom>innerHeight*.25);
  const part=blocks.slice(Math.max(index,0),Math.max(index,0)+6).map(b=>b.innerText).join('\n');
@@ -56,7 +112,7 @@ function refresh(){
  $('#identity').textContent=busy?'正在想你的问题…':!ready?'陪你读笔记 · 本地演示':signed?'已登录 · DeepSeek Flash':'访客模式';
  $('#auth').hidden=!ready;
  $('#auth').textContent=signed?'退出':localLogin?'本机登录':'GitHub 登录';
- for(const id of ['#auth','#quiz','#explain','#more','#clearQuote'])$(id).disabled=busy;
+ document.querySelectorAll('#glow .chips button,#glow #auth,#glow #clearQuote').forEach(b=>b.disabled=busy);
  $('#send').disabled=busy||!input.value.trim()||(ready&&!signed);
  note.textContent=!ready?'本地示例 · 试试问「Pod 是什么？」':signed?'发送时会附带引用和上一轮问答给 DeepSeek':'登录并获得授权后才能提问';
 }
@@ -71,7 +127,7 @@ function open(){
  if(first)motion(desk,[{opacity:0,transform:'translateY(16px) scale(.87)'},{opacity:1,transform:'none'}],310);
  if(!busy)pose(1);
  if(!reply.childElementCount){
-  bubble(isKube?'读到 Kubernetes 啦。你想先理清 Pod 和 Deployment 的关系，还是做一道端口映射题？':'读到哪儿卡住了？选中一段笔记，我们一起拆开看。');
+  bubble(home?'你好，我是小流光。想看看这个博客是怎么搭起来的，还是找篇笔记复习？':isKube?'读到 Kubernetes 啦。你想先理清 Pod 和 Deployment 的关系，还是做一道端口映射题？':'读到哪儿卡住了？选中一段笔记，我们一起拆开看。');
  }
  reply.scrollTop=reply.scrollHeight
 }
@@ -89,7 +145,7 @@ let selected='';
 document.addEventListener('selectionchange',()=>{
  const s=getSelection();
  pick.hidden=true;
- if(!s?.rangeCount||s.isCollapsed||!body.contains(s.getRangeAt(0).commonAncestorContainer))return;
+ if(!body||!s?.rangeCount||s.isCollapsed||!body.contains(s.getRangeAt(0).commonAncestorContainer))return;
  selected=s.toString().trim().slice(0,3000);if(!selected)return;
  const r=s.getRangeAt(0).getBoundingClientRect();
  pick.style.left=Math.max(6,Math.min(innerWidth-112,r.left))+'px';
@@ -169,12 +225,14 @@ async function ask(action='',chosen=''){
  const wait=bubble('');wait.classList.add('dots');wait.setAttribute('aria-label','思考中');
  wait.append(...Array.from({length:3},()=>document.createElement('i')));
  try{
-  let answer,buttons,state;
+  let answer,buttons,state,matches=[];
   if(!ready){await pause(quiet.matches?0:580);[answer,buttons,state]=local(question,action)}
   else{
-   const res=await post('/ask',{question,context:[document.title.slice(0,160),context,last].join('\n').slice(0,5000)});
+   matches=home&&(!/技术栈|网站架构|博客架构/.test(question)||/笔记|文章/.test(question))?matching(question).slice(0,5):[];
+   const directory=home?'首页匹配笔记（只引用这些真实路径） '+JSON.stringify(matches):'';
+   const res=await post('/ask',{question,context:[document.title.slice(0,160),context,directory,last].join('\n').slice(0,5000)});
    if(res.status===401||res.status===403)store.removeItem('glowKey');
-   if(!res.ok)throw Error(({401:'登录已过期，请重新登录。',403:'账号未获授权。',429:'已达到每分钟或每日上限。',503:'服务尚未配置。'})[res.status]||'请求未完成，请稍后再试。');
+   if(!res.ok)throw Error(({401:'登录已过期，请重新登录。',403:'账号未获授权。',503:'服务尚未配置。'})[res.status]||'请求未完成，请稍后再试。');
    answer=(await res.json()).text;
   }
   last=question+'\n'+answer.slice(0,900);
@@ -195,6 +253,10 @@ async function ask(action='',chosen=''){
    for(const label of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=()=>ask('',label);msg.append(b)}
    reply.scrollTop=reply.scrollHeight
   }
+  if(home){
+   const related=matches.slice(0,3);
+   if(related.length){links(msg,related);reply.scrollTop=reply.scrollHeight}
+  }
   if(state===4)motion(msg,[{transform:'scale(.93)'},{transform:'scale(1.035)'},{transform:'scale(1)'}],350);
  }catch(e){wait.remove();bubble(e.message);if(!input.value)input.value=question;pose(0)}
  finally{busy=false;size()}
@@ -202,7 +264,7 @@ async function ask(action='',chosen=''){
 $('#send').onclick=()=>ask();
 input.oninput=()=>{size();if(!busy)pose(input.value?2:1)};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
-for(const action of ['explain','quiz','more'])$('#'+action).onclick=()=>ask(action);
+if(!home)for(const action of ['explain','quiz','more'])$('#'+action).onclick=()=>ask(action);
 pose(0);
 if(store.glowReturn){
  const draft=JSON.parse(store.glowDraft||'{}');quote=draft.quote||'';input.value=draft.question||'';
