@@ -1,0 +1,13 @@
+name = "liuguang-study"
+main = "worker.mjs"
+workers_dev = true
+preview_urls = false
+compatibility_date = "2025-09-01"
+[vars]
+SITE = "https://liuguangling158.github.io"
+OWNER_ID = "152799169"
+GITHUB_CLIENT_ID = "Ov23lin3ZLIod7UV6a1c"
+[[d1_databases]]
+binding = "DB"
+database_name = "liuguang-study"
+database_id = "95e06336-fb3c-45b0-a02e-2855759c2cd4"

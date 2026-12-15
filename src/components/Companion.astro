@@ -1,0 +1,62 @@
+<div id="glow">
+<button id="pick" hidden>✦ 问小流光</button>
+<section hidden id="desk" aria-label="小流光学习助手">
+<div class="row head"><i class="portrait"></i><div><strong>小流光</strong><small id="identity"></small></div>
+<button id="auth"></button><button id="closeDesk" aria-label="收起助手">⌄</button></div>
+<div class="row sourceBox"><button id="source" aria-expanded="false"></button><button id="clearQuote" aria-label="取消引用">×</button></div>
+<div id="reply" role="log" aria-label="对话记录" aria-relevant="additions"></div>
+<div class="row chips"><button id="explain">✧ 解释这段</button><button id="quiz">考考我</button><button id="more">举个例子</button></div>
+<div class="compose"><textarea rows="1" maxlength="800" placeholder="有什么想问的？" aria-label="问题"></textarea>
+<button id="send" aria-label="发送"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
+<small id="notice" role="status"></small>
+</section>
+<button id="pet" aria-label="小流光，可拖动" aria-expanded="false" aria-controls="desk"><span></span></button>
+</div>
+<script is:inline src="/assistant/config.js"></script>
+<script is:inline defer src="/assistant/glow.js"></script>
+<style is:global>
+#glow{--paper:#fff;--ink:#262d51;--sub:#646e91;--tint:#f0f2ff;--edge:#dfe3f5;--accent:#5754cd;--top:#eceaff;--pink:#fff1f6;color:var(--ink);font:14px/1.6 system-ui,sans-serif}
+.dark #glow{--paper:#1f2239;--ink:#f1f2ff;--sub:#b5bfdf;--tint:#303553;--edge:#414768;--accent:#7364e7;--top:#36305b;--pink:#392a43}
+#glow [hidden]{display:none!important}
+#glow button{cursor:pointer;color:inherit;font:inherit;border:0;border-radius:16px;padding:6px 12px;background:var(--tint);transition:transform .18s,background .18s}
+#glow button:hover:not(:disabled){transform:translateY(-2px);background:var(--edge)}
+#glow button:active:not(:disabled){transform:scale(.94)}
+#glow button:disabled{opacity:.48;cursor:default}
+#glow #pick,#glow #desk,#glow #pet{position:fixed;z-index:300}
+#glow #pick{z-index:303;background:var(--accent);color:white;box-shadow:0 4px 15px #36229a32;animation:msgIn .21s ease-out}
+#glow #pet{right:12px;bottom:15px;background:none;touch-action:none;overflow:hidden;padding:0;height:154px;width:108px;user-select:none}
+#glow #pet span{display:block;width:154px;height:154px;margin-left:-23px;background:url('/assistant/six.png') 0 0/300% 200%;filter:drop-shadow(0 3px 3px #2c33632b);pointer-events:none;animation:glowBreathe 3.6s ease-in-out infinite}
+#glow #desk{right:18px;bottom:18px;width:min(390px,calc(100vw - 24px));height:min(578px,calc(100dvh - 36px));display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:26px;background:linear-gradient(135deg,var(--top),var(--pink) 72%,var(--paper)) top/100% 138px no-repeat,var(--paper);box-shadow:0 16px 60px #34307530,0 2px 10px #453a8112;overflow:hidden;z-index:301;transform-origin:bottom right}
+#glow .row{display:flex;align-items:center;gap:8px}
+#glow .head{padding:16px 18px 12px;gap:11px}
+#glow .portrait{width:46px;height:46px;border-radius:50%;background:url('/assistant/six.png') 0 1px/222px 148px;background-color:var(--paper);background-position:var(--face,-17px 1px);box-shadow:0 0 0 2px white,0 4px 12px #494d9b28}
+#glow strong{font-size:17px;letter-spacing:1px}
+#glow small{display:block;font-size:12px;color:var(--sub)}
+#glow #auth{margin-left:auto;font-size:12px;background:var(--paper)}
+#glow #closeDesk{margin-left:auto;font-size:23px;line-height:30px;padding:0 9px 6px;background:transparent}
+#glow #auth:not([hidden])+#closeDesk{margin-left:0}
+#glow .sourceBox{margin:0 15px 10px;background:var(--paper);border-radius:12px;padding:1px 4px}
+#glow #source{flex:1;min-width:0;text-align:left;background:none;color:var(--sub);font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#glow #source:before{content:'❝';color:#9685ed;font-size:16px;margin-right:6px}
+#glow #source[aria-expanded=true]{white-space:pre-wrap;overflow:auto;max-height:105px;overflow-wrap:anywhere}
+#glow #clearQuote{padding:0 8px}
+#glow #reply{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px 16px 4px;background:var(--paper)}
+#glow .msg{width:fit-content;max-width:91%;padding:11px 14px;border-radius:5px 17px 17px 17px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);margin-bottom:12px;animation:msgIn .26s ease-out;line-height:1.75}
+#glow .mine{background:linear-gradient(120deg,#6460d8,#515acd);color:white;margin-left:auto;border-radius:17px 5px 17px 17px}
+#glow .msg button{margin:10px 7px 0 0;background:var(--paper);padding:5px 14px}
+#glow .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#8480da;margin:0 3px;animation:dot .84s ease-in-out infinite alternate}
+#glow .dots i:nth-child(2){animation-delay:.14s}#glow .dots i:last-child{animation-delay:.28s}
+#glow .chips{padding:10px 14px;gap:6px;flex-wrap:wrap}
+#glow .chips button{font-size:13px;border:1px solid var(--edge);padding:5px 11px;background:var(--paper);color:var(--ink)}
+#glow .compose{display:flex;margin:0 14px;align-items:flex-end;border:1px solid var(--edge);padding:7px;border-radius:19px;transition:box-shadow .2s}
+#glow .compose:focus-within{box-shadow:0 0 0 3px #8682e524;border-color:#9794eb}
+#glow textarea{flex:1;background:transparent;color:inherit;padding:7px;outline:none;resize:none;min-width:0;max-height:86px;border:none;font:inherit}
+#glow #send{display:grid;place-items:center;background:var(--accent);color:white;width:36px;height:36px;border-radius:50%;padding:0}
+#glow #notice{text-align:center;padding:8px 8px 12px;font-size:11px}
+@media(max-width:720px){#glow #pet{height:86px;width:64px;right:5px;bottom:5px}#glow #pet span{height:86px;width:86px;margin-left:-11px}#glow #desk{right:12px;bottom:94px;max-height:calc(100dvh - 104px)}#glow textarea{font-size:16px}}
+@media(max-height:590px){#glow #desk{bottom:6px;max-height:calc(100dvh - 12px)}#glow .head{padding:6px 14px}#glow .sourceBox{margin-bottom:0}#glow .chips{padding:4px 12px}#glow #notice{padding:4px}}
+@keyframes msgIn{from{opacity:0;transform:translateY(9px) scale(.97)}}
+@keyframes dot{0%,55%{transform:translateY(0);opacity:.45}100%{transform:translateY(-5px);opacity:1}}
+@keyframes glowBreathe{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#glow *{animation:none!important;transition:none!important}}
+</style>

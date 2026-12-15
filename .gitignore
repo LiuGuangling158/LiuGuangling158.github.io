@@ -29,3 +29,6 @@ CLAUDE.md
 .vscode
 
 .claude
+.dev.vars*
+.wrangler/
+.env.local

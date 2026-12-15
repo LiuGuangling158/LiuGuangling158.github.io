@@ -1,4 +1,5 @@
 ---
+import Companion from '../components/Companion.astro';
 import BaseLayout from './BaseLayout.astro';
 import Giscus from '../components/Giscus.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -35,6 +36,7 @@ const formattedDate = pubDate.toLocaleDateString('zh-CN', {
 ---
 
 <BaseLayout title={pageTitle} description={description ?? site.description}>
+  <Companion />
   <progress id="reading-progress" max="1" value="0" aria-label="阅读进度"></progress>
   <article class="reader">
     <header class="card-kawaii mb-8 overflow-hidden">
