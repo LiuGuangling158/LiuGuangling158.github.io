@@ -42,7 +42,7 @@ const home=document.getElementById('home-guide');
 const posts=home?JSON.parse(home.dataset.posts):[];
 const skills=home?JSON.parse(home.dataset.skills):[];
 const guides=[
- ['网站架构','从写作到阅读，文章先以 Markdown 或 MDX 文件保存在 src/content/blog/。推送到 main 后，GitHub Actions 用 Astro 构建静态页面，再发布到 GitHub Pages。\n\n只有需要 AI 问答时，浏览器才会把问题交给 Cloudflare Worker。它核验站长身份后调用 DeepSeek，D1 负责保存登录会话。',[['查看网站架构图','/architecture/']]],
+ ['网站架构','从写作到阅读，文章先以 Markdown 或 MDX 文件保存在 src/content/blog/。推送到 main 后，GitHub Actions 用 Astro 构建静态页面，再发布到 GitHub Pages。\n\n主页导览和笔记搜索都在浏览器中完成。站长通过 GitHub OAuth 登录后，Cloudflare Worker 验证 D1 中的会话，再把问题交给 DeepSeek Flash。后台发文使用独立凭据。架构图随博客构建更新，Worker 单独部署。',[['查看网站架构图','/architecture/']]],
  ['建站技术','页面用 Astro 组件和 TypeScript 组织，Tailwind CSS 与自定义样式负责布局。搜索在浏览器里读取构建时生成的全文索引，评论由 Giscus 接入 GitHub Discussions。\n\n我的表情用一张六格立绘切换，聊天交互用 JavaScript 实现，登录用 GitHub OAuth，回答由 DeepSeek Flash 生成。',[['浏览文章归档','/blog/'],['查看网站架构图','/architecture/']]],
  ['找学习笔记','全站有 '+posts.length+' 篇文章。按主题复习可以进学习专题，记得月份就去归档看日历。也可以在下面搜标题，或点「搜全文」查正文。',[['文章归档','/blog/'],['学习专题','/series/'],['分类目录','/categories/']]],
  ['博主技术栈','博主在首页列出了这些技术和工具。\n'+[

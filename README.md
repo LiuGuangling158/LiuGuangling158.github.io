@@ -1,8 +1,8 @@
-# 流光靈の小屋
+# 流光靈の博客
 
 清新萌系粉白风格的個人博客，基于 [Astro](https://astro.build) + [TailwindCSS](https://tailwindcss.com) 构建，部署至 [liuguangling158.github.io](https://liuguangling158.github.io)。
 
-> 🎀 樱花飘落 · 二次元主题 · 在线管理后台
+> 🎀 学习专题 · 小流光 · 在线管理后台
 
 ## ✨ 功能
 
@@ -11,13 +11,21 @@
 - 🗓️ **博客日历** — 按日期筛选文章，与分类联动
 - 🏷️ **分类系统** — 7 大分类，支持分类归档页
 - 🎠 **首页轮播** — 全屏背景图轮播，渐入淡出切换
-- 🌸 **樱花飘落** — 纯 CSS 动画装饰，零 JS
+- **全文检索与学习专题** — 归档按关键词、日期和分类检索，专题按学习顺序阅读。
 - 💎 **技能徽章** — 首页展示技术栈标签
 - 📑 **文章目录** — 侧边栏 TOC，滚动高亮
 - 🔗 **友链页面** — 社交链接 + 友情链接展示
 - 📡 **RSS / Sitemap** — 自动生成
-- 💬 **Giscus 评论** — 懒加载，需自行配置
+- 💬 **Giscus 评论** — 文章页加载 GitHub Discussions 评论
 - 🤖 **GitHub Actions 部署** — push 到 `main` 自动上线
+
+## 网站架构
+
+[交互式架构图](https://liuguangling158.github.io/architecture/) 提供分层视图和导览。每次 npm run build 都在 Astro 输出页面后同步已发布文章、模块导入和当前提交信息。架构说明与跨服务调用关系维护在 scripts/architecture.mjs。运行 node scripts/architecture.mjs --snapshot 可更新仓库中的两份快照。
+
+- 首页与文章页复用 Companion。访客可以使用首页导览和标题搜索，公开问答入口只向登录的站长开放。
+- 小流光使用 GitHub OAuth、Cloudflare Workers、D1 会话和 DeepSeek Flash。后端由 Wrangler 单独发布，详见 [助手配置](assistant/README.md)。
+- 管理后台使用独立的 GitHub Token 写入仓库，GitHub Actions 在 main 更新时构建并部署 GitHub Pages。
 
 ## 🚀 本地开发
 
@@ -33,7 +41,7 @@ npm run preview    # 预览构建结果
 
 ```
 src/
-├── components/    # 13 个 Astro 组件
+├── components/    # 阅读、导航与小流光组件
 ├── config/        # 站点配置 (5 个 TS 文件，管理后台可写)
 ├── content/       # 博客文章 + Content Collection schema
 ├── layouts/       # 3 个布局 (Base / Home / Post)
@@ -42,6 +50,8 @@ src/
 └── utils/         # 工具函数
 public/
 ├── admin/         # 管理后台 SPA
+├── assistant/     # 聊天、导览与 OAuth 回调
+├── architecture/  # 交互式架构图
 └── images/        # 图片资源
 ```
 
