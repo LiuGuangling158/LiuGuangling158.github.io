@@ -16,20 +16,27 @@ interface Props {
   headings?: Heading[];
 }
 
+import { library, topic, minutes, committed } from '../utils/library';
 const { post, headings = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, category, cover } = post.data;
+const commit = committed(post);
+const track = topic(post);
+const series = (await library()).filter(item => topic(item) === track).reverse();
+const position = series.findIndex(item => item.id === post.id);
+const links = [series[position - 1], series[position + 1]];
 const tocItems = headings.filter((h) => h.depth > 1);
 const showSidebar = tocItems.length >= 2;
 const pageTitle = `${title} — ${site.name}`;
 const formattedDate = pubDate.toLocaleDateString('zh-CN', {
-  year: 'numeric',
+  timeZone: 'UTC', year: 'numeric',
   month: 'long',
   day: 'numeric',
 });
 ---
 
 <BaseLayout title={pageTitle} description={description ?? site.description}>
-  <article>
+  <progress id="reading-progress" max="1" value="0" aria-label="阅读进度"></progress>
+  <article class="reader">
     <header class="card-kawaii mb-8 overflow-hidden">
       <!-- 封面大图 -->
       {cover && (
@@ -41,7 +48,8 @@ const formattedDate = pubDate.toLocaleDateString('zh-CN', {
         />
       )}
       <div class="p-6 sm:p-8">
-        <p class="text-sm text-ink-muted">{formattedDate}</p>
+        <p class="text-sm text-ink-muted">{formattedDate} · 阅读约 {minutes(post)} 分钟</p>
+        {commit && <time datetime={commit.iso} class="commit">最近提交 {commit.label} · UTC+7</time>}
         <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
@@ -65,7 +73,7 @@ const formattedDate = pubDate.toLocaleDateString('zh-CN', {
             <p class="mt-3 text-xs text-ink-muted">
               更新于{' '}
               {updatedDate.toLocaleDateString('zh-CN', {
-                year: 'numeric',
+                timeZone: 'UTC', year: 'numeric',
                 month: 'long',
                 day: 'numeric',
               })}
@@ -94,6 +102,24 @@ const formattedDate = pubDate.toLocaleDateString('zh-CN', {
       <a href="/blog/" class="btn-kawaii">← 返回博客</a>
     </nav>
 
+    <section class="paper side-box">
+      <div class="row-title"><a href={`/series/#${track}`}>{track} · 专题目录</a><span>{position + 1} / {series.length}</span></div>
+      {links.map((item,i) => item && <a class="topic-link" href={`/blog/${item.id}/`}>{i ? '下一篇' : '上一篇'} · {item.data.title}</a>)}
+    </section>
     <Giscus />
   </article>
 </BaseLayout>
+
+<script>
+  const body = document.querySelector<HTMLElement>('.prose-blog')!;
+  const bar = document.querySelector<HTMLProgressElement>('#reading-progress')!;
+  const heading = body.querySelector('h1:first-child');
+  if (heading?.textContent?.trim() === document.querySelector('.reader header h1')?.textContent?.trim()) heading?.remove();
+  function updateProgress() {
+    const rect = body.getBoundingClientRect();
+    bar.value = Math.min(1, Math.max(0, (innerHeight - rect.top) / rect.height));
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>

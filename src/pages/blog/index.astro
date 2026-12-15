@@ -1,87 +1,90 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
 import BlogCalendar from '../../components/BlogCalendar.astro';
-import CategoryFilter from '../../components/CategoryFilter.astro';
-import { getCollection } from 'astro:content';
+import Entry from '../../components/Entry.astro';
+import { library, day, topic } from '../../utils/library';
 import { site } from '../../config/site';
-import { categories } from '../../config/categories';
-import { getPostDisplayDate } from '../../utils/groupPostsByDate';
-
-const monthParam = Astro.url.searchParams.get('month'); // 仅用于日历初始月份
-
-const allPosts = await getCollection('blog', ({ data }) => !data.draft);
-const posts = allPosts.sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-
-// 为每篇文章计算展示日期 YYYY-M-D
-function postDateKey(post: (typeof posts)[number]): string {
-  const d = getPostDisplayDate(post);
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
+const posts = await library();
+const categories = [...new Set(posts.map(p => p.data.category))];
 ---
-
-<BaseLayout
-  title={`博客 — ${site.name}`}
-  description="全部文章与标签筛选"
->
-  <header class="mb-6">
-    <h1 class="text-3xl font-bold text-ink">博客</h1>
-    <p class="mt-2 text-ink-muted">
-      共 {posts.length} 篇文章
-      {' · '}
-      <a href="/categories/" class="text-sakura-600 hover:underline">
-        按分类浏览
-      </a>
-    </p>
-  </header>
-
-  <!-- 日历 + 分类筛选 并排 -->
-  <div class="filter-row mb-6">
-    <div class="filter-col-cal">
-      <BlogCalendar posts={allPosts} month={monthParam ?? undefined} mode="blog" />
-      <p id="cal-filter-hint" class="mt-2 hidden text-sm text-ink-muted"></p>
-    </div>
-    <div class="filter-col-cat">
-      <CategoryFilter posts={allPosts} categories={categories} mode="blog" />
-    </div>
+<BaseLayout title={`文章归档 — ${site.name}`} description="按关键词、分类与日期查阅学习笔记">
+  <h1 class="section-title">文章归档</h1>
+  <div class="library-grid archive">
+    <section>
+      <div class="lookup">
+        <input type="search" id="query" placeholder="搜索标题、正文或专题…" aria-label="全文搜索"/>
+        <select id="category" aria-label="文章分类"><option value="">全部分类</option>
+          {categories.map(name => <option>{name}</option>)}
+        </select>
+      </div>
+      <div class="row-title"><span id="result" role="status">共 {posts.length} 篇</span><button id="clear">重置筛选</button></div>
+      <div class="paper" id="results">
+        {posts.map(post => <div data-id={post.id} data-day-key={day(post)} data-cat={post.data.category}
+          data-label={[post.data.title,post.data.description,topic(post),post.data.category].join(' ').toLowerCase()}>
+          <Entry post={post}/>
+        </div>)}
+      </div>
+      <button class="btn-kawaii mt-5" id="more" hidden>加载更多</button>
+    </section>
+    <aside><BlogCalendar posts={posts} /><a class="topic-link" href="/series/">按学习专题浏览 →</a></aside>
   </div>
-
-  <ul class="flex flex-col gap-4" id="post-list">
-    {posts.map((post) => (
-      <li data-post-date={postDateKey(post)} data-category={post.data.category || ''}>
-        <PostCard post={post} />
-      </li>
-    ))}
-  </ul>
 </BaseLayout>
-
-<style>
-  .filter-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
+<script>
+  const query = document.querySelector<HTMLInputElement>('#query')!;
+  const cat = document.querySelector<HTMLSelectElement>('#category')!;
+  const result = document.getElementById('result')!;
+  const more = document.getElementById('more')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('#results > [data-id]')];
+  const initial = new URLSearchParams(location.search);
+  query.value = initial.get('q') || '';
+  cat.value = initial.get('category') || '';
+  let limit = 10;
+  let index: Record<string,string> | undefined;
+  let loading = false;
+  let failed = false;
+  async function loadIndex() {
+    loading = true;
+    try {
+      const response = await fetch('/search.json');
+      if (!response.ok) throw Error();
+      index = await response.json();
+    } catch { failed = true; }
+    loading = false;
+    filter();
   }
-
-  @media (min-width: 768px) {
-    .filter-row {
-      grid-template-columns: 320px 1fr;
+  function filter() {
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    const term = query.value.trim().toLowerCase();
+    if (term && !index && !loading && !failed) loadIndex();
+    for (const [key, value] of [['q', query.value.trim()], ['category', cat.value]]) {
+      if (value) params.set(key, value);
+      else params.delete(key);
     }
-  }
-
-  @media (min-width: 1024px) {
-    .filter-row {
-      grid-template-columns: 340px 1fr;
+    history.replaceState(null, '', url);
+    let date = params.get('month') || '';
+    if (date && params.has('day')) date += '-' + params.get('day')!.padStart(2,'0');
+    let count = 0;
+    for (const row of rows) {
+      const data = row.dataset;
+      const matches = data.dayKey!.startsWith(date) && (!cat.value || cat.value === data.cat)
+        && (data.label!.includes(term) || index?.[data.id!]?.includes(term));
+      row.hidden = !matches || ++count > limit;
     }
+    result.textContent = [date, count ? `共 ${count} 篇` : '没有匹配文章', term && loading && '正在检索正文', term && failed && '正文加载失败，仅检索标题与摘要'].filter(Boolean).join(' · ');
+    more.hidden = count <= limit;
   }
-
-  .filter-col-cal {
-    min-width: 0;
-  }
-
-  .filter-col-cat {
-    min-width: 0;
-  }
-</style>
+  function resetPage() { limit = 10; filter(); }
+  query.oninput = resetPage;
+  cat.onchange = resetPage;
+  window.addEventListener('archive-date', resetPage);
+  more.onclick = () => { limit += 10; filter(); };
+  document.getElementById('clear')!.onclick = () => {
+    history.replaceState(null,'','/blog/');
+    query.value = cat.value = '';
+    failed = false;
+    window.dispatchEvent(new Event('archive-reset'));
+    resetPage();
+  };
+  filter();
+</script>

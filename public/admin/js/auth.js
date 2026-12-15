@@ -11,14 +11,18 @@ export class AuthManager {
   }
 
   getToken() {
-    return localStorage.getItem(STORAGE_KEY);
+    const saved = sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
+    if (saved) sessionStorage.setItem(STORAGE_KEY, saved);
+    localStorage.removeItem(STORAGE_KEY);
+    return saved;
   }
 
   setToken(token) {
-    localStorage.setItem(STORAGE_KEY, token);
+    sessionStorage.setItem(STORAGE_KEY, token);
   }
 
   clearToken() {
+    sessionStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEY);
   }
 
@@ -77,7 +81,7 @@ export class AuthManager {
 
     const btn = el('button', { className: 'auth-btn', id: 'auth-btn' }, '连接 GitHub');
     const hint = el('p', { className: 'auth-hint' });
-    hint.innerHTML = 'Token 需要 <code>repo</code> 权限。<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">创建 Token →</a>';
+    hint.innerHTML = '令牌仅保留在当前标签页会话中，需具备博客仓库内容读写权限。<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">创建 Token →</a>';
 
     const errorEl = el('div', { className: 'auth-error', id: 'auth-error' });
 

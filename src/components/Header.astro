@@ -12,7 +12,8 @@ const isHero = variant === 'hero';
 
 const nav = [
   { href: '/', label: '首页' },
-  { href: isHero ? '/#blog-main' : '/blog/', label: '博客' },
+  { href: '/blog/', label: '博客' },
+  { href: '/series/', label: '专题' },
   { href: '/categories/', label: '分类' },
   { href: '/links/', label: '外链' },
   { href: '/about/', label: '关于' },
@@ -22,7 +23,7 @@ const nav = [
 const current = Astro.url.pathname;
 ---
 
-<header
+<header id="site-nav"
   class:list={[
     'top-0 z-50',
     isHero
@@ -33,7 +34,7 @@ const current = Astro.url.pathname;
   <div
     class:list={[
       'mx-auto flex items-center justify-between gap-4 px-4 py-3 sm:px-6',
-      isHero ? 'max-w-5xl' : 'max-w-3xl',
+      isHero ? 'max-w-5xl' : 'max-w-6xl',
     ]}
   >
     <a href="/" class="group flex items-center gap-2">
@@ -45,6 +46,7 @@ const current = Astro.url.pathname;
         ]}>{site.name}</span
       >
     </a>
+    <button type="button" id="theme-toggle" aria-label="切换深浅主题">◐</button>
     <nav class="flex flex-wrap items-center gap-1 sm:gap-2" aria-label="主导航">
       {
         nav.map(({ href, label, external }) => {
@@ -79,3 +81,11 @@ const current = Astro.url.pathname;
     </nav>
   </div>
 </header>
+
+<script>
+  const toggle = document.getElementById('theme-toggle')!;
+  toggle.onclick = () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('appearance', dark ? 'dark' : 'light'); } catch {}
+  };
+</script>

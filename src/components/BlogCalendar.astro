@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getPostDisplayDate } from '../utils/groupPostsByDate';
+import { day } from '../utils/library';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -22,8 +22,7 @@ interface DateEntry {
 }
 const dateMap = new Map<string, number>();
 for (const post of posts) {
-  const d = getPostDisplayDate(post);
-  const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const key = day(post);
   dateMap.set(key, (dateMap.get(key) ?? 0) + 1);
 }
 const dateEntries: DateEntry[] = [];
@@ -69,7 +68,7 @@ const isToday = (day: number) =>
     <button class="cal-nav-btn" id="cal-prev" aria-label="上一个月">←</button>
     <div class="cal-title-wrap">
       <h2 class="cal-title" id="cal-title">{monthLabel}</h2>
-      {initialTotal > 0 && (
+      {(
         <span class="cal-total" id="cal-total">{initialTotal} 篇</span>
       )}
       <span class="cal-total hidden" id="cal-total-zero">0 篇</span>
@@ -212,98 +211,46 @@ const isToday = (day: number) =>
     }
     gridEl.innerHTML = html;
 
-    // 绑定日期点击事件
-    gridEl.querySelectorAll('.cal-day-link').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const day = parseInt((btn as HTMLElement).dataset.day!);
-        if (mode === 'home') {
-          // 首页：跳转到博客页
-          const mStr = `${year}-${String(month).padStart(2, '0')}`;
-          window.location.href = `/blog/?month=${mStr}&day=${day}`;
-        } else {
-          // 博客页：筛选文章列表
-          filterBlogPosts(year, month, day);
-        }
-      });
-    });
+
+    const selected = new URLSearchParams(location.search);
+    const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+    if (selected.get('month') === monthKey) {
+      const day = Number(selected.get('day'));
+      gridEl.querySelector(`button[data-day="${day}"]`)?.closest('.cal-cell')?.classList.add('cal-active');
+    }
+    nextBtn.toggleAttribute('disabled', isCurrentMonth);
   }
 
-  function filterBlogPosts(y: number, m: number, d: number) {
-    // 更新当前高亮的日期
-    gridEl.querySelectorAll('.cal-cell').forEach((cell) => {
-      cell.classList.remove('cal-active');
-    });
-    const activeBtn = gridEl.querySelector(`[data-day="${d}"]`);
-    if (activeBtn) {
-      activeBtn.closest('.cal-cell')?.classList.add('cal-active');
-    }
-
-    // 更新 URL（保留 category 参数）
-    const mStr = `${y}-${String(m).padStart(2, '0')}`;
-    const url = new URL(window.location.href);
-    url.searchParams.set('month', mStr);
-    url.searchParams.set('day', String(d));
-    history.replaceState(null, '', url.toString());
-
-    // 筛选 PostCard 列表（日期匹配 → 显示；不匹配 → 隐藏）
-    const postItems = document.querySelectorAll<HTMLElement>('[data-post-date]');
-    postItems.forEach((item) => {
-      const dateStr = item.dataset.postDate!; // "YYYY-M-D"
-      const [py, pm, pd] = dateStr.split('-').map(Number);
-      if (py === y && pm === m && pd === d) {
-        item.dataset.calVisible = '1';
-      } else {
-        item.dataset.calVisible = '0';
-      }
-    });
-
-    // 更新筛选状态提示
-    const filterHint = document.getElementById('cal-filter-hint');
-    if (filterHint) {
-      filterHint.innerHTML = `筛选：<span class="font-medium text-sakura-600">${y}年${m}月${d}日</span> · <a href="/blog/" class="text-sakura-600 hover:underline">清除筛选</a>`;
-      filterHint.classList.remove('hidden');
-    }
-
-    // 应用分类筛选（AND 逻辑）
-    if ((window as any).__applyCategoryFilter) {
-      (window as any).__applyCategoryFilter();
-    }
+  function selectDate(day?: string) {
+    const url = new URL(location.href);
+    url.searchParams.set('month', `${year}-${String(month).padStart(2, '0')}`);
+    if (day) url.searchParams.set('day', day);
+    else url.searchParams.delete('day');
+    history.replaceState(null, '', url);
+    renderCalendar();
+    window.dispatchEvent(new Event('archive-date'));
   }
 
-  // 清除筛选（由外部按钮调用时）
-  (window as any).__clearCalendarFilter = function () {
-    const postItems = document.querySelectorAll<HTMLElement>('[data-post-date]');
-    postItems.forEach((item) => {
-      item.dataset.calVisible = '1';
-    });
-    const filterHint = document.getElementById('cal-filter-hint');
-    if (filterHint) filterHint.classList.add('hidden');
-    gridEl.querySelectorAll('.cal-cell').forEach((cell) => {
-      cell.classList.remove('cal-active');
-    });
-    history.replaceState(null, '', '/blog/');
-
-    // 应用分类筛选（AND 逻辑）
-    if ((window as any).__applyCategoryFilter) {
-      (window as any).__applyCategoryFilter();
-    }
+  function syncMonth() {
+    const key = new URLSearchParams(location.search).get('month') || '';
+    const date = /^([0-9]{4})-(0[1-9]|1[012])$/.test(key) ? new Date(key + '-01T12:00:00') : new Date();
+    year = date.getFullYear();
+    month = date.getMonth() + 1;
+    renderCalendar();
+  }
+  gridEl.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-day]');
+    if (button) selectDate(button.dataset.day);
+  });
+  prevBtn.onclick = () => {
+    if (--month === 0) { month = 12; year--; }
+    selectDate();
   };
-
-  // 上一月 / 下一月
-  prevBtn.addEventListener('click', () => {
-    if (month === 1) { year--; month = 12; } else { month--; }
-    const mStr = `${year}-${String(month).padStart(2, '0')}`;
-    if (mode === 'blog') history.replaceState(null, '', `/blog/?month=${mStr}`);
-    renderCalendar();
-  });
-
-  nextBtn.addEventListener('click', () => {
-    const now = new Date();
-    if (year === now.getFullYear() && month === now.getMonth() + 1) return;
-    if (month === 12) { year++; month = 1; } else { month++; }
-    const mStr = `${year}-${String(month).padStart(2, '0')}`;
-    if (mode === 'blog') history.replaceState(null, '', `/blog/?month=${mStr}`);
-    renderCalendar();
-  });
+  nextBtn.onclick = () => {
+    if (++month === 13) { month = 1; year++; }
+    selectDate();
+  };
+  window.addEventListener('archive-reset', syncMonth);
+  syncMonth();
 })();
 </script>

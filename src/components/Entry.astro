@@ -1,0 +1,17 @@
+---
+import { day, committed, minutes, topic } from '../utils/library';
+import type { CollectionEntry } from 'astro:content';
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const commit = committed(post);
+const date = day(post);
+---
+<a class="entry" href={`/blog/${post.id}/`}>
+  <div class="entry-text">
+    <div class="meta"><strong>{topic(post)}</strong><time datetime={date}>{date}</time><span>{minutes(post)} 分钟</span></div>
+    <h3>{post.data.title}</h3>
+    {post.data.description && <p>{post.data.description}</p>}
+    {commit && <time class="commit" title="最近一次 Git 提交 · UTC+7" datetime={commit.iso}>最近提交 {commit.label}</time>}
+  </div>
+  {post.data.cover && <img src={post.data.cover} loading="lazy" alt="" />}
+</a>

@@ -1101,3 +1101,10 @@
     padding: 10px 16px;
   }
 }
+
+.post-stats {display:flex;gap:16px 32px;flex-wrap:wrap;padding:20px;background:#fff4f8;border-radius:14px;color:#823956;font-weight:600}
+.post-filter {display:grid;grid-template-columns:minmax(0,1fr) 120px 65px;gap:12px;align-items:center;margin:18px 0}
+#post-editor-wrap {scroll-margin-top:110px}
+#md-preview {min-height:450px;width:100%;background:white}
+.post-editor-toolbar {flex-wrap:wrap;gap:8px}
+.admin-table tr[hidden] {display:none}

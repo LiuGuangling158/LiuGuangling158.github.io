@@ -200,15 +200,6 @@ body {
   box-shadow: 0 2px 8px rgba(240, 98, 146, 0.15);
 }
 
-/* —— 首页全屏轮播 —— */
-.home-body {
-  @apply bg-sakura-50;
-}
-
-.hero {
-  @apply relative isolate flex min-h-[92dvh] w-full flex-col items-center justify-center overflow-hidden;
-}
-
 .hero-slides {
   @apply absolute inset-0;
 }
@@ -225,38 +216,6 @@ body {
   @apply h-full w-full object-cover object-center;
 }
 
-.hero-overlay {
-  @apply absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-sakura-50/98;
-}
-
-.hero-content {
-  @apply relative z-10 flex max-w-2xl flex-col items-center px-6 text-center;
-}
-
-.hero-badge {
-  @apply rounded-full border border-white/40 bg-white/15 px-4 py-1 text-sm font-medium tracking-wide text-white backdrop-blur-sm;
-}
-
-.hero-title {
-  @apply mt-5 text-4xl font-bold text-white drop-shadow-md sm:text-5xl;
-}
-
-.hero-desc {
-  @apply mt-4 max-w-md text-base text-white/90 drop-shadow sm:text-lg;
-}
-
-.hero-scroll {
-  @apply mt-10 flex flex-col items-center gap-2 text-white/95 transition hover:text-white;
-}
-
-.hero-scroll-text {
-  @apply rounded-full border border-white/35 bg-white/10 px-5 py-2 text-sm font-medium backdrop-blur-sm transition hover:bg-white/20;
-}
-
-.hero-scroll-icon {
-  @apply animate-bounce text-2xl;
-}
-
 .hero-dots {
   @apply absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 gap-2;
 }
@@ -269,132 +228,74 @@ body {
   @apply w-7 bg-white/90;
 }
 
-.home-blog-wrap {
-  @apply relative z-20 rounded-t-[2rem] bg-sakura-50;
-  box-shadow:
-    0 -8px 32px rgba(255, 158, 196, 0.12),
-    0 -2px 8px rgba(255, 158, 196, 0.06);
-  border-top: 1px solid rgba(255, 158, 196, 0.2);
+.post-cover-hero {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  display: block;
+  background: #fdf6f9;
 }
 
-/* —— 按日期分组时间线 —— */
-.date-timeline {
-  @apply flex flex-col gap-10;
+/* —— 文章正文双栏布局 —— */
+.article-body {
+  @apply flex flex-col gap-6 lg:flex-row-reverse lg:items-start;
 }
 
-.date-timeline-item {
-  @apply grid gap-5 sm:grid-cols-[minmax(7.5rem,9rem)_1fr] sm:gap-6;
+.article-content {
+  @apply min-w-0 flex-1;
+  max-width: 56rem; /* 896px，防止无 TOC 时文字行过长 */
 }
 
-.date-timeline-date {
-  @apply flex flex-col items-center justify-center p-4 text-center sm:sticky sm:top-24 sm:self-start;
-  box-shadow:
-    0 2px 12px rgba(240, 98, 146, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+.article-sidebar {
+  @apply w-full lg:sticky lg:top-24 lg:w-56;
 }
 
-.date-timeline-day {
-  @apply block text-4xl font-bold leading-none text-sakura-600;
+/* —— 文章目录 (TOC) —— */
+.toc {
+  @apply rounded-2xl border border-sakura-200/80 bg-white/85 p-4 backdrop-blur-sm;
 }
 
-.date-timeline-meta {
-  @apply mt-2 flex flex-col gap-0.5 text-sm text-ink-muted;
+.toc-toggle {
+  @apply flex w-full items-center gap-2 text-sm font-semibold text-ink lg:hidden;
 }
 
-.date-timeline-weekday {
-  @apply text-xs text-sakura-500;
+.toc-toggle-icon {
+  @apply h-4 w-4 text-sakura-500;
 }
 
-.date-timeline-count {
-  @apply mt-3 rounded-full bg-sakura-100 px-2.5 py-0.5 text-xs font-medium text-sakura-600;
+.toc-chevron {
+  @apply ml-auto h-4 w-4 text-ink-muted transition-transform;
 }
 
-.date-timeline-posts {
-  @apply flex flex-col gap-3;
+.toc-toggle[aria-expanded='true'] .toc-chevron {
+  @apply rotate-180;
 }
 
-.date-timeline-post {
-  @apply flex items-start gap-3 p-4 transition hover:-translate-y-0.5;
-  box-shadow:
-    0 1px 3px rgba(240, 98, 146, 0.06),
-    0 4px 16px rgba(240, 98, 146, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+.toc-title-desktop {
+  @apply mb-2 hidden text-sm font-semibold text-ink lg:block;
 }
 
-.date-timeline-post:hover {
-  box-shadow:
-    0 2px 8px rgba(240, 98, 146, 0.12),
-    0 8px 28px rgba(240, 98, 146, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+/* 目录列表：display 由 Tailwind 工具类 hidden/lg:flex 控制，不在此处定义 */
+.toc-list {
+  @apply mt-2 flex-col gap-1;
 }
 
-.date-timeline-badge {
-  @apply shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold;
+.toc-item {
+  @apply list-none;
 }
 
-.date-timeline-badge.is-new {
-  @apply bg-sakura-100 text-sakura-600;
+.toc-link {
+  @apply relative block truncate rounded-lg px-2.5 py-1.5 text-sm leading-relaxed text-ink-muted transition-colors hover:bg-sakura-100 hover:text-sakura-600;
 }
 
-.date-timeline-badge.is-update {
-  @apply bg-violet-100 text-violet-600;
+.toc-link-active {
+  @apply bg-sakura-100 font-medium text-sakura-600;
 }
 
-.date-timeline-post-body {
-  @apply flex min-w-0 flex-1 flex-col gap-1;
-}
-
-.date-timeline-post-title {
-  @apply font-bold text-ink transition-colors;
-}
-
-.date-timeline-post:hover .date-timeline-post-title {
-  @apply text-sakura-600;
-}
-
-.date-timeline-post-desc {
-  @apply line-clamp-2 text-sm text-ink-muted;
-}
-
-.date-timeline-post-meta-row {
-  @apply flex items-center gap-3 flex-wrap;
-}
-
-.date-timeline-post-time {
-  @apply text-xs text-ink-muted;
-}
-
-.date-timeline-post-cat {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 10px;
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--color-sakura-500);
-  background: linear-gradient(135deg, var(--color-sakura-50), var(--color-sakura-100));
-  border: 1px solid var(--color-sakura-200);
-}
-
-.date-timeline-post-cover {
-  flex-shrink: 0;
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1px solid var(--color-sakura-200);
-  transition: transform 0.3s ease;
-}
-
-.date-timeline-post:hover .date-timeline-post-cover {
-  transform: scale(1.08);
-}
-
-.date-timeline-arrow {
-  @apply shrink-0 text-sakura-400 transition group-hover:text-sakura-600;
-}
-
-.date-timeline-post:hover .date-timeline-arrow {
-  @apply translate-x-0.5 text-sakura-600;
+/* TOC active 左边指示条 */
+.toc-link-active::before {
+  content: '';
+  @apply absolute -left-0.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-sakura-400;
 }
 
 /* —— 博客日历 —— */
@@ -504,73 +405,105 @@ body {
   @apply text-sakura-600 font-bold;
 }
 
-/* —— 文章封面大图 —— */
-.post-cover-hero {
-  width: 100%;
-  max-height: 480px;
-  object-fit: contain;
-  display: block;
-  background: #fdf6f9;
-}
 
-/* —— 文章正文双栏布局 —— */
-.article-body {
-  @apply flex flex-col gap-6 lg:flex-row-reverse lg:items-start;
+:root {
+  --paper: #fff;
+  --line: #ece2e9;
+  --color-ink: #342d42;
+  --color-ink-muted: #72677b;
+  --color-sakura-600: #b1346a;
 }
-
-.article-content {
-  @apply min-w-0 flex-1;
-  max-width: 56rem; /* 896px，防止无 TOC 时文字行过长 */
+html.dark {
+  color-scheme: dark;
+  --paper: #242331;
+  --line: #423b51;
+  --color-ink: #f4edf5;
+  --color-ink-muted: #c3b7cb;
+  --color-sakura-50: #191824;
+  --color-sakura-100: #35283e;
+  --color-sakura-200: #493351;
+  --color-sakura-600: #ffabce;
+  --color-sakura-500: #f399c2;
 }
-
-.article-sidebar {
-  @apply w-full lg:sticky lg:top-24 lg:w-56;
+body { background:var(--color-sakura-50); }
+#site-nav, footer, .card-kawaii, .toc, .btn-kawaii, .paper {
+  background:var(--paper);
+  border:1px solid var(--line);
+  box-shadow:none;
 }
-
-/* —— 文章目录 (TOC) —— */
-.toc {
-  @apply rounded-2xl border border-sakura-200/80 bg-white/85 p-4 backdrop-blur-sm;
+#site-nav { border-width:0 0 1px; }
+#site-nav nav { margin-left:auto; }
+#theme-toggle { order:3; font-size:22px; cursor:pointer; width:36px; }
+.hero {
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  min-height:clamp(260px,32vw,365px); overflow:hidden; border-radius:24px;
+  background:#43334c; color:white;
 }
-
-.toc-toggle {
-  @apply flex w-full items-center gap-2 text-sm font-semibold text-ink lg:hidden;
-}
-
-.toc-toggle-icon {
-  @apply h-4 w-4 text-sakura-500;
-}
-
-.toc-chevron {
-  @apply ml-auto h-4 w-4 text-ink-muted transition-transform;
-}
-
-.toc-toggle[aria-expanded='true'] .toc-chevron {
-  @apply rotate-180;
-}
-
-.toc-title-desktop {
-  @apply mb-2 hidden text-sm font-semibold text-ink lg:block;
-}
-
-/* 目录列表：display 由 Tailwind 工具类 hidden/lg:flex 控制，不在此处定义 */
-.toc-list {
-  @apply mt-2 flex-col gap-1;
-}
-
-.toc-item {
-  @apply list-none;
-}
-
-.toc-link {
-  @apply relative block truncate rounded-lg px-2.5 py-1.5 text-sm leading-relaxed text-ink-muted transition-colors hover:bg-sakura-100 hover:text-sakura-600;
-}
-
-.toc-link-active {
-  @apply bg-sakura-100 font-medium text-sakura-600;
-}
-
-/* TOC active 左边指示条 */
-.toc-link-active::before {
-  content: '';
-  @apply absolute -left-0.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-sakura-400;
+.hero-overlay { position:absolute; inset:0; background:linear-gradient(90deg,#21162dc9, #3415316b 46%,transparent 90%); }
+.hero-content { position:relative; padding:clamp(24px,5vw,64px); }
+.hero-title {font-size:clamp(30px,4vw,50px); font-weight:750; letter-spacing:-.04em;}
+.hero-desc { margin:12px 0 26px; font-size:16px; max-width:25em; }
+.hero-scroll {display:inline-flex; gap:16px; background:white; color:#723453; padding:10px 20px; border-radius:24px; font-weight:600;}
+.hero-dot,button,summary {cursor:pointer}
+.library-grid {display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:32px;margin:34px 0;scroll-margin-top:100px}
+.library-grid>* {min-width:0}
+.paper {border-radius:18px;overflow:hidden}
+.entry {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 26px;border-bottom:1px solid var(--line)}
+.entry-text {min-width:0}
+.entry h3 {font-size:19px;line-height:1.55;font-weight:650;margin:8px 0 4px;overflow-wrap:anywhere}
+.entry img {width:100px;height:80px;object-fit:cover;border-radius:10px}
+.entry p {font-size:14px;line-height:1.75;color:var(--color-ink-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta,.commit,.subline,.topic-link span,#result,.tracks summary span {color:var(--color-ink-muted);font-size:13px}
+.meta {display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.commit {display:block;margin-top:7px;font-size:12px;font-variant-numeric:tabular-nums}
+.meta strong,.row-title a,.row-title button,.topic-link:hover,.entry:hover h3,.tracks a:hover {color:var(--color-sakura-600)}
+.entry:hover {background:var(--color-sakura-50)}
+.row-title,.topic-link,.tracks summary {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row-title {min-height:44px;margin-bottom:12px;font-size:14px}
+.row-title h2 {font-size:22px;font-weight:700}
+.side-box {padding:18px 22px;margin:16px 0}
+.side-box h2 {font-size:18px}
+.side-box .row-title {margin-bottom:4px}
+.topic-link {padding:13px 0;font-size:15px;border-top:1px solid var(--line)}
+.lookup {display:flex;align-items:center;padding:6px 8px 6px 16px;border-radius:15px;border:1px solid var(--line);background:var(--paper)}
+.lookup input {flex:1;min-width:0;outline:none;padding:8px 0}
+.lookup:focus-within {outline:2px solid var(--color-sakura-400)}
+.lookup button,.lookup select {border-radius:10px;background:var(--color-sakura-100);color:var(--color-sakura-600);padding:9px 13px;font-size:14px}
+.section-title {font-size:32px;font-weight:bold}
+.subline {margin:8px 0 24px}
+.tracks details {padding:19px 24px;margin:12px 0;scroll-margin-top:120px}
+.tracks summary {font-size:18px;font-weight:600}
+.tracks summary span:after {content:" ＋"}
+.tracks details[open] summary span:after {content:" －"}
+.tracks ol {list-style:decimal;padding-left:24px}
+.tracks li {margin-top:16px;padding-left:8px}
+.reader {max-width:1060px;margin:auto}
+.reader .prose-blog {line-height:1.95;overflow-wrap:anywhere;min-width:0;width:100%}
+.reader .prose-blog:only-child {margin:auto}
+.prose-blog table {display:block;overflow-x:auto}
+.prose-blog td,.prose-blog th {min-width:110px}
+.toc {max-height:calc(100dvh - 140px);overflow:auto}
+#reading-progress {position:fixed;inset:0 0 auto;width:100%;height:3px;z-index:99;appearance:none;border:0;background:transparent;accent-color:#dc598a}
+#reading-progress::-webkit-progress-bar {background:transparent}
+#reading-progress::-webkit-progress-value {background:#dc598a}
+.dark .prose-blog pre {filter:invert(.91) hue-rotate(180deg)}
+.dark .github-card,.dark .github-card * {background-color:var(--paper);color:var(--color-ink)}
+@media(max-width:800px){
+  #site-nav>div {flex-wrap:wrap;gap:4px;padding:7px 14px}
+  #site-nav nav {order:4;flex-wrap:nowrap;width:100%;overflow:auto;white-space:nowrap;gap:0}
+  #site-nav nav a {padding:6px 9px}
+  #theme-toggle {margin-left:auto}
+  .library-grid {grid-template-columns:100%;gap:18px;margin:20px 0}
+  .archive aside {grid-row:1}
+  .archive .blog-calendar {max-width:380px;margin:auto}
+  .archive .topic-link {display:none}
+  .entry {padding:18px}
+  .entry h3 {font-size:17px}
+  .entry img {display:none}
+  .hero-dots {bottom:12px}
+  .hero-desc {max-width:15em}
+  .hero-overlay {background:linear-gradient(90deg,#251931ba,#4a344454)}
+  .reader h1 {font-size:25px}
+  .reader .prose-blog {padding:18px;font-size:16px}
+  .prose-blog h2,.prose-blog h3 {scroll-margin-top:124px}
 }

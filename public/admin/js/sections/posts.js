@@ -78,6 +78,7 @@ export class PostsSection {
 
       const results = await Promise.all(postPromises);
       this.posts = results.filter(Boolean);
+      if (results.includes(null)) this.toast.error('部分文章读取失败，统计仅包含已读数据，请刷新重试');
 
       this._renderPostList(listWrap, container);
     } catch (err) {
@@ -101,6 +102,32 @@ export class PostsSection {
       return db - da;
     });
 
+    const published = sorted.filter(post => !post.draft);
+    const words = published.reduce((sum, post) => sum + (parseFrontmatter(post._raw)?.body || '').replace(/\s/g, '').length, 0);
+    const summary = el('div', { className: 'post-stats' }, [
+      el('span', {}, `已发布 ${published.length} 篇`),
+      el('span', {}, `草稿 ${sorted.length - published.length} 篇`),
+      el('span', {}, `${new Set(published.map(post => post.category || '未分类')).size} 个分类`),
+      el('span', {}, `正文 ${words.toLocaleString()} 字符`),
+    ]);
+    const search = el('input', { type:'search', className:'form-input', placeholder:'搜索文章标题、分类或正文', 'aria-label':'搜索文章' });
+    const status = el('select', {className:'form-input', 'aria-label':'发布状态'}, [
+      el('option', {value:''}, '全部状态'), el('option', {value:'published'}, '已发布'), el('option', {value:'draft'}, '草稿')
+    ]);
+    const count = el('span', {role:'status'});
+    function filter() {
+      let total = 0;
+      const query = search.value.trim().toLowerCase();
+      sorted.forEach((post, index) => {
+        const selected = !status.value || (post.draft ? 'draft' : 'published') === status.value;
+        const visible = selected && post._raw.toLowerCase().includes(query);
+        tbody.rows[index].hidden = !visible;
+        if (visible) total++;
+      });
+      count.textContent = `${total} 篇`;
+    }
+    search.oninput = status.onchange = filter;
+    listWrap.append(summary, el('div', {className:'post-filter'}, [search, status, count]));
     const tableWrap = el('div', { className: 'admin-table-wrap' });
     const table = el('table', { className: 'admin-table' });
     table.innerHTML = `
@@ -125,7 +152,7 @@ export class PostsSection {
       tr.innerHTML = `
         <td><strong>${this._esc(post.title || post.name)}</strong></td>
         <td>${this._esc(post.category || '未分类')}</td>
-        <td>${pubDate}</td>
+        <td>${this._esc(pubDate)}</td>
         <td><span class="status-badge ${statusClass}">${statusText}</span></td>
       `;
 
@@ -149,6 +176,7 @@ export class PostsSection {
     table.appendChild(tbody);
     tableWrap.appendChild(table);
     listWrap.appendChild(tableWrap);
+    filter();
   }
 
   _showEditor(container, post) {
@@ -253,7 +281,7 @@ export class PostsSection {
     textarea.style.flex = '1';
     textarea.style.minHeight = '400px';
 
-    const preview = el('div', { className: 'markdown-preview', id: 'md-preview' });
+    const preview = el('iframe', { className: 'markdown-preview', id: 'md-preview', sandbox: '', title:'文章预览' });
     preview.style.display = 'none';
     preview.style.flex = '1';
 
@@ -267,16 +295,47 @@ export class PostsSection {
       if (mode === 'preview') {
         textarea.style.display = 'none';
         preview.style.display = '';
-        preview.innerHTML = this._renderMarkdown(textarea.value);
+        preview.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'"><style>body{font:16px/1.85 system-ui;color:#352b44;overflow-wrap:anywhere}img{max-width:100%}pre{background:#faf5fa;padding:15px;overflow:auto}</style>` + this._renderMarkdown(textarea.value);
       } else {
         textarea.style.display = '';
         preview.style.display = 'none';
       }
     };
 
+    const draftKey = 'editor-v1:' + (post?.path || 'new');
+    editor.dataset.draftKey = draftKey;
     editor.append(sidebar, bodyPanel);
+    const notice = el('span', {className:'form-help', role:'status'});
+    toolbar.append(notice);
+    const fields = [...editor.querySelectorAll('input[id], textarea[id], select[id]')].filter(field => field.type !== 'file');
+    function cache() {
+      const values = Object.fromEntries(fields.map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]));
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ values, sha: post?.sha }));
+        notice.textContent = '已暂存于本机';
+      } catch { notice.textContent = '本机暂存失败'; }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey));
+      if (saved?.values) {
+        notice.textContent = saved.sha === post?.sha ? '有本机暂存稿' : '远端已更新，请先核对暂存稿';
+        const restore = el('button', {className:'admin-btn admin-btn-sm', onClick: () => {
+          for (const field of fields) {
+            if (!(field.id in saved.values)) continue;
+            if (field.type === 'checkbox') field.checked = saved.values[field.id];
+            else field.value = saved.values[field.id];
+          }
+          restore.remove();
+          notice.textContent = '已恢复本机暂存稿';
+        }}, '恢复暂存稿');
+        toolbar.append(restore);
+      }
+    } catch { notice.textContent = '本机暂存不可用'; }
+    editor.addEventListener('input', cache);
+    editor.addEventListener('change', cache);
 
     editorWrap.append(header, editor);
+    editorWrap.scrollIntoView({block:"start"});
 
     // 保存按钮事件
     saveBtn.addEventListener('click', () => this._savePost(container, editorWrap, isNew, post));
@@ -347,6 +406,7 @@ export class PostsSection {
 
       const action = isNew ? '创建' : '更新';
       await this.api.writeFile(filePath, content, sha, `${action}文章：${title}`);
+      try { localStorage.removeItem(editorWrap.querySelector('.post-editor').dataset.draftKey); } catch {}
       this.toast.success(`文章"${title}"${action}成功！`);
 
       this.editingPost = null;
@@ -370,6 +430,7 @@ export class PostsSection {
 
     try {
       await this.api.deleteFile(post.path, post.sha, `删除文章：${post.title || post.name}`);
+      try { localStorage.removeItem(editorWrap.querySelector('.post-editor').dataset.draftKey); } catch {}
       this.toast.success(`文章"${post.title || post.name}"已删除`);
       await this._loadPosts(container);
     } catch (err) {

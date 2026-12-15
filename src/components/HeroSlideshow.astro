@@ -27,11 +27,11 @@ import { site } from '../config/site';
   <div class="hero-overlay" aria-hidden="true"></div>
 
   <div class="hero-content">
-    <p class="hero-badge">✿ welcome</p>
+
     <h1 class="hero-title">{site.name}</h1>
     <p class="hero-desc">{site.description}</p>
     <a href="#blog-main" class="hero-scroll" data-scroll-to-blog>
-      <span class="hero-scroll-text">下滑进入博客</span>
+      <span class="hero-scroll-text">最近更新</span>
       <span class="hero-scroll-icon" aria-hidden="true">↓</span>
     </a>
   </div>
@@ -55,7 +55,8 @@ import { site } from '../config/site';
 <script define:vars={{ intervalMs: heroIntervalMs, slideCount: heroImages.length }}>
   const slides = document.querySelectorAll('.hero-slide');
   const dots = document.querySelectorAll('.hero-dot');
-  if (slides.length === 0) return;
+  (function () {
+  if (!slides.length) return;
 
   let current = 0;
   let timer;
@@ -74,7 +75,7 @@ import { site } from '../config/site';
 
   function start() {
     stop();
-    timer = window.setInterval(next, intervalMs);
+    if (slideCount > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setInterval(next, intervalMs);
   }
 
   function stop() {
@@ -101,4 +102,5 @@ import { site } from '../config/site';
   });
 
   start();
+})();
 </script>
