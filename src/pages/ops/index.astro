@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sections, documents } from '../../utils/ops';
+import { site } from '../../config/site';
+---
+<BaseLayout title={`运维知识库 — ${site.name}`} description="按技术主题查找运维命令、部署流程、故障案例与面试资料。">
+  <div class="ops">
+    <header class="paper intro">
+      <div><h1>运维知识库</h1>
+        <p>{sections.length} 个分区 · {documents.length} 篇文档　案例已匿名化</p>
+      </div>
+      <div class="lookup">
+        <input id="ops-search" type="search" aria-label="检索知识库" placeholder="搜索命令、故障或服务名称" />
+        <button id="reset" hidden>清空</button>
+      </div>
+    </header>
+    <nav aria-label="知识库分区">
+      {sections.map(s => <a href={`#${s.docs[0].slug}`}>{s.group}</a>)}
+    </nav>
+    <p id="status" role="status"></p>
+    {sections.map((s,i) => <section id={s.docs[0].slug}>
+      <h2><span>0{i+1}</span>{s.group}</h2>
+      <p>{s.description}</p>
+      <div class="cards">
+        {s.docs.map(d => <a class="paper" href={`/ops/${d.slug}/`} data-slug={d.slug} data-title={[s.group,d.title,d.summary].join(' ').toLowerCase()}>
+          <strong>{d.title}</strong><p>{d.summary}</p>
+        </a>)}
+      </div>
+    </section>)}
+  </div>
+</BaseLayout>
+<script>
+ const input = document.querySelector<HTMLInputElement>('#ops-search')!;
+ const reset = document.querySelector<HTMLButtonElement>('#reset')!;
+ const status = document.getElementById('status')!;
+ const cards = [...document.querySelectorAll<HTMLAnchorElement>('[data-slug]')];
+ let index:Record<string,string[]>|undefined;
+ let loading = false;
+ let failed = false;
+ async function load() {
+   loading=true;
+   try {
+     const r=await fetch('/ops/search.json');
+     if (!r.ok) throw new Error();
+     index=await r.json();
+   } catch {failed=true}
+   loading=false;
+   search();
+ }
+ function search() {
+   const q=input.value.trim().toLowerCase();
+   if(q && !index && !loading && !failed) load();
+   reset.hidden=!q;
+   let count=0;
+   for(const card of cards) {
+     const slug=card.dataset.slug!;
+     const title=card.dataset.title!.includes(q);
+     const n=index?.[slug]?.findIndex(t=>t.toLowerCase().includes(q)) ?? -1;
+     card.hidden=!title && n<0;
+     card.href='/ops/'+slug+'/'+(!title && n>=0 ? '#b'+n : '');
+     if(!card.hidden) count++;
+   }
+   document.querySelectorAll('.ops section').forEach(s=>{
+     s.toggleAttribute('hidden', !s.querySelector('[data-slug]:not([hidden])'));
+   });
+   document.querySelector('.ops nav')!.toggleAttribute('hidden',!!q);
+   status.textContent=q ? (loading?'正在检索正文…':`找到 ${count} 篇文档`+(failed?' · 正文索引暂不可用':'')) : '';
+ }
+ input.oninput=search;
+ reset.onclick=()=>{input.value='';failed=false;search();input.focus()};
+ search();
+</script>
+<style>
+ .ops {max-width:1060px;margin:auto}
+ .intro {padding:24px 28px;display:flex;align-items:center;gap:20px;justify-content:space-between;background:linear-gradient(110deg,var(--paper),var(--color-sakura-50))}
+ h1{font-size:30px;font-weight:750}
+ p{color:var(--color-ink-muted);font-size:14px;margin-top:5px;line-height:1.7}
+ .lookup{width:min(410px,100%);min-width:0}
+ .ops nav:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+ nav a{border-radius:20px;background:var(--paper);padding:7px 14px;border:1px solid var(--line);font-size:14px}
+ header a,h2 span,a:hover{color:var(--color-sakura-600)}
+ section{scroll-margin-top:114px;margin:32px 0}
+ h2{font-size:22px;font-weight:700}
+ h2 span{font-size:15px;margin-right:12px;font-variant-numeric:tabular-nums}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin-top:14px}
+ .cards a{padding:18px 20px}
+ .cards a:hover,nav a:hover{border-color:var(--color-sakura-400)}
+ @media(max-width:720px){.intro{align-items:stretch;flex-direction:column;padding:18px}h1{font-size:26px}nav a{font-size:13px;padding:6px 10px}}
+</style>

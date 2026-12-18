@@ -1,0 +1,2032 @@
+{
+  "group": "Linux 基础",
+  "description": "命令、系统参数与磁盘故障",
+  "docs": [
+    {
+      "slug": "commands",
+      "title": "文件与文本命令",
+      "summary": "文件查找、软件包、Vim、grep、sed 与 awk",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "文件相关命令"
+        },
+        {
+          "type": "text",
+          "text": "which 后跟命令名 查找命令所在绝对路径\nwhoami 看当前用户是谁\npwd 查看当前所在绝对路径\nls\nls 查看目录中的文件 ls -a 查看目录中所有文件"
+        },
+        {
+          "type": "code",
+          "text": "ls -l(ll) 查看目录中文件的详细信息 ls -h 显示文件大小"
+        },
+        {
+          "type": "text",
+          "text": "ll -d 显示当前目录或指定目录的详情\ndu\ndu 显示文件和目录的磁盘使用情况\ndu -h 以K，M，G为单位显示 du -s 仅显示总计的大小\ncd\ncd 后跟绝对路径 切换路径 . 表示当前路径"
+        },
+        {
+          "type": "heading",
+          "text": "echo"
+        },
+        {
+          "type": "text",
+          "text": "echo 内容 > 文件名 覆盖，将之前文件里的内容替换掉\necho 内容 >> 文件名 追加，把新内容加到后面。当文件不存在时创建新文件，并把内容加到文件中"
+        },
+        {
+          "type": "heading",
+          "text": "touch"
+        },
+        {
+          "type": "text",
+          "text": "touch 文件名 无则创建，有则修改创建时间\ntouch /data/文件名 在data中创建一个新文件\ntouch {文件1，文件2} touch {1..12}.log 批量创建"
+        },
+        {
+          "type": "heading",
+          "text": "mkdir"
+        },
+        {
+          "type": "text",
+          "text": "mkdir 目录名 创建目录\nmkdir /data/yy /home/jj mkdir /home/{qq,ww} 批量创建目录\nmkdir -p /data/qq/aa/dd 创建连级目录，一级一级创建"
+        },
+        {
+          "type": "heading",
+          "text": "cp"
+        },
+        {
+          "type": "text",
+          "text": "cp 文件 路径 复制文件\ncp aa /data/bb 复制文件并改名\ncp -r /data /tmp 拷贝目录\ncp -r /data/aa /data/ww /etc/qq /root/ 把多个文件拷贝到同一个目录\nmv\nmv /etc/bb /root/ 移动文件 mv /root/aa /root/dd 改名\nrm\nrm -f 文件名 删除文件 rm -rf 路径 删除目录\n删除指定文件以外的其他文件\nshopt -s extglob #开启系统的扩展匹配模式，关闭使用-u选项\nrm -rf !(1.txt|2.txt)"
+        },
+        {
+          "type": "text",
+          "text": "查看文件内容"
+        },
+        {
+          "type": "text",
+          "text": "cat 文件名 cat -n 显示行号\nhead 文件名 默认查看前十行 head -2 文件名 查看前两行内容\ntail 文件名 默认查看后十行 tail -2 文件名 查看后两行内容\nless或more 文件名 分页展示内容"
+        },
+        {
+          "type": "text",
+          "text": "编辑文件内容"
+        },
+        {
+          "type": "heading",
+          "text": "编辑模式"
+        },
+        {
+          "type": "text",
+          "text": "i 在光标处进入编辑模式 a 在光标后面进入编辑模式\no 在光标的下一行进入编辑模式 A 在行尾进入编辑模式\n批量添加注释\nctrl+v\nshift+i shift+# 两次ESC\n批量删除注释\nctrl+v d"
+        },
+        {
+          "type": "heading",
+          "text": "命令模式"
+        },
+        {
+          "type": "text",
+          "text": "gg 页首 G 页尾 6G 进入第六行 /关键字 查找字符"
+        },
+        {
+          "type": "heading",
+          "text": "文本编辑"
+        },
+        {
+          "type": "text",
+          "text": "yy 复制 2yy 从光标开始复制2行 ygg 从光标复制到页首 yG 从光标复制到页尾\np 粘贴到下一行 P 粘贴到上一行\ndd 删除一行 x 删除光标所在的字符 D 从光标删除到行尾\n2dd 从光标处删除2行 dgg 从光标处删到页首\ndG 从光标处删到页尾 d^ 删除光标之前的内容\nu 撤销 r修改光标所在的字符"
+        },
+        {
+          "type": "heading",
+          "text": "尾行模式（shift+:）"
+        },
+        {
+          "type": "text",
+          "text": ":10 进入第十行 :q! 不保存退出\n:s/要替换的内容/替换的内容/ :2,4 s/旧/新/ 指定行替换\n:%s/旧/新/ 替换所有行 :s/旧/新/g 替换行内所以关键字\n:w /root/a.log 另存为/root/a.log\n:2,4 w /root/a.log 把2到4行内容另存"
+        },
+        {
+          "type": "heading",
+          "text": "时间类型"
+        },
+        {
+          "type": "text",
+          "text": "atime 文件访问时间（access）mtime 修改文件内容时间（modify） ctime 修改文件权限和属性时间（change） modify 除了字段名其他都能改 change什么都可以改"
+        },
+        {
+          "type": "text",
+          "text": "用户管理"
+        },
+        {
+          "type": "heading",
+          "text": "组相关"
+        },
+        {
+          "type": "text",
+          "text": "groupadd 组名 增加组 groupdel 组名 删除组\ngroupmod -g 新id 组名 改组的gid\ngroupmod -n 新组名 旧组名 改组名\ngpasswd -a 用户 组 给组中加用户\ngpasswd -d 用户 组 把用户从组中删除\ngpasswd -M 1,2 组 添加多个用户到组"
+        },
+        {
+          "type": "heading",
+          "text": "用户相关"
+        },
+        {
+          "type": "text",
+          "text": "useradd 用户名 新增用户 useradd -g 组id 指定主属组\nuseradd user1 -u uid -G 主属组,附属组 创建用户指定uid和属组\nusermod -l 新 旧 改名 usermod 用户名 -g 组id 改组id\nusermod -u 新uid 用户 改uid"
+        },
+        {
+          "type": "heading",
+          "text": "文件权限"
+        },
+        {
+          "type": "text",
+          "text": "u --> 属主 g --> 属组 o --> 其他人\nr -->读-->4 w -->写-->2 x-->执行-->1"
+        },
+        {
+          "type": "heading",
+          "text": "chown 改变文件和目录的属主和属组"
+        },
+        {
+          "type": "code",
+          "text": "chown it.hr 文件 改文件的属主属组 chown .it 文件 改属组\nchown -R hr.it 目录 递归修改属主和属组"
+        },
+        {
+          "type": "heading",
+          "text": "chmod 改变文件和目录的权限"
+        },
+        {
+          "type": "code",
+          "text": "chmod g+x 文件 = chmod 754 文件 属组加执行\nchmod a=- 文件 所有人都没权限"
+        },
+        {
+          "type": "heading",
+          "text": "高级权限"
+        },
+        {
+          "type": "text",
+          "text": "suid -->4 提升权限只对二进制文件生效，执行者将拥有程序所有者的权限"
+        },
+        {
+          "type": "code",
+          "text": "chmod u+s 二进制文件 对命令提权，不论谁使用效果都和root一样\nchmod u-s 二进制文件 取消提权"
+        },
+        {
+          "type": "text",
+          "text": "sgid -->2 组继承只对目录有效，用户对此目录有读写权，那在此目录下创建的文件的群组和目录的群组一样"
+        },
+        {
+          "type": "code",
+          "text": "chmod g+s 目录 使目录下新建文件的所属组继承目录的所属组"
+        },
+        {
+          "type": "text",
+          "text": "sticky -->1 只对目录有效，用户在该目录下创建文件目录是只有自己和root能删除"
+        },
+        {
+          "type": "code",
+          "text": "chmod o+t 目录 使目录下的文件只有创建者和root可以删"
+        },
+        {
+          "type": "heading",
+          "text": "rm命令"
+        },
+        {
+          "type": "text",
+          "text": "删除一个目录中的一个或多个文件或目录，如果没有使用 -r 选项，则 rm 不会删除目录。如果使用 rm 来删除文件，通常仍可以将该文件恢复原状。"
+        },
+        {
+          "type": "code",
+          "text": "rm -i *.log        删除任何 .log 文件，删除前逐一询问确认\nrm -rf test        删除 test 子目录及子目录中所有档案删除，并且不用一一确认\nrm -- -f*          删除以 -f 开头的文件\nrm -rf *           删除当前目录下的所有文件\nrm -f 其中的，f参数 （f --force ） 忽略不存在的文件，不显示任何信 不会提示确认信息。"
+        },
+        {
+          "type": "text",
+          "text": ":::info"
+        },
+        {
+          "type": "code",
+          "text": "yum install -y bash-completion  自动补全服务"
+        },
+        {
+          "type": "text",
+          "text": "ntpdate ntp.aliyun.com    时间同步   yum ntpdate"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "heading",
+          "text": "find"
+        },
+        {
+          "type": "code",
+          "text": "ulimit -n     当前用户的文件描述符限制数     通过ulimit -n命令，用户可以查看当前系统中允许的最大文件描述符数量，并可以根据需要进行调整。\n如果一个进程需要同时打开大量的文件或网络连接，句柄限制就显得非常重要。如果句柄限制设置得太低，可能会导致进程无法打开足够的文件或连接，从而影响其正常运行。\nvim /etc/security/limits.conf\n\nfind / -type f -size +1G -delete  查询根下超过1G的文件然后删掉用什么命令\n\nfind / -type f -mtime -7   查找指定时间范围内修改过的文件     \"mtime\"中的\"m\"代表\"modification\"，表示文件内容最后一次被修改的时间。modification=修改\nfind /path/  -type f -atime -60      linux查找60天内未使用过的文件      access\"，表示文件最后一次被访问的时间。\nfind /path/to/search -type f -name \"*repo\"     查找linux以repo结尾的文件\nfind / -type f -size +30M   \"f\" 表示查找的是文件   linux 查找大于30M的文件\nfind /path/to/directory -type f -mtime +3             查找三天前的文件\n\nfind /XX -type f -name \"*.txt\"  -exec sed -i 's/old/new/g' {} +\n-type f 表示只搜索普通文件。   -exec 是用来执行后续的命令。           sed -i命令会直接修改文件内容"
+        },
+        {
+          "type": "heading",
+          "text": "端口"
+        },
+        {
+          "type": "code",
+          "text": "yum install nc -y\n例子：nc -u -w 1  IP地址    端口  < /dev/null && echo \"udp port ok\"\n-u参数：表示使用UDP协议进行连接。如果不指定该参数，则默认使用TCP协议。\n-w 1参数：表示设置连接超时时间为1秒。如果连接在1秒内没有建立成功，nc命令将会退出。\n端口：表示要连接的目标主机的端口号\nlsof -i:{端口号}    例如 lsof -i:12362\nss -tulnget\n\nnet-tools  yum   下载\nnetstat -lntp\n\n25  SMTP 邮件  说明：SMTP服务器所开放的端口，用于发送邮件。\n22    SSH        说明：SSH（安全登录）、SCP（文件传输）、端口重定向，默认的端口号为22/tcp。\ntelent 23\n80/8080/3128/8081/9080   服务：HTTP   说明：HTTP协议代理服务器常用端口号，比如80用于网页浏览；8080，TOMCAT，默认的端口号。\n\nkill -1 命令用于向进程发送SIGHUP信号，通常用于重新加载配置文件或重新启动进程\n\n443https、3306mysql5.7、80nginx、   8080tomcat、10050zabbix-agent、10051zabbix-server、21ftp、5672rabbitmq\n、6379redis、22ssh、Telnet23、jenkins8080、\n\nnginx1.20 \\ tomcat9.0.85  \\ zabbix4.0 \\ jenkins2.4\\ rabbitmq3.7.10\\  jdk11\\redis6.1\\mysql5.7\\kafka2.11\\\nkibana6.5.4\\gitlab12.6.3\nCHMOD  -R  递归修改"
+        },
+        {
+          "type": "heading",
+          "text": "常用"
+        },
+        {
+          "type": "code",
+          "text": "$ ls       # 仅列出当前目录可见文件\n$ ls -l    # 列出当前目录可见文件详细\nll -t 按排序\n\nvmstat -d     查看磁盘IO\nrpm -qa | grep \"zabbix\"\n\nwho                显示在线登陆用户\nwhoami             显示当前操作用户\nuptime          查看系统平均负载\ntload           #查看当前cpu平均负载\nuptime           查看cpu负载\ndiff           逐行比较文件文件的差异  语法：diff [options] File1 File2\npkill -9         进程名称\ndf -f ext4       查看文件系统类型\nIP  R    ip route       查看网关信息\ndu -sh                  查看当前目录大小\ndu -sh *               查看当前位置下所有文件的大小\ntar cf          定义打包文件名     源文件     #  打包\ntar  xf        包名       压缩\ntar  cjf       打包压缩后的文件名称.tar.bz2     源文\n\ntar -xf  __C   解压\nunzip   解压    -d\n\n使用cp -a  相当于将原数据原封不动的拷贝过来，不改变里面的任何信息\n使用cp -r  拷贝数据，拷贝的结果是生成新的时间戳等信息\n\nTOP   输入大写 P ，则结果按CPU占用降序排序。       输入大写M，结果按内存占用降序排序。\nfree  -h           查看内存使用\n\ncd .. 返回上一级目录\ncd ../.. 返回上两级目录\ncd 进入个人的主目录\ndf -Th   查看文件系统的类型\ncat /proc/version （Linux查看当前操作系统版本信息）\ncat /proc/cpuinfo （linux cpu相关信息，包括型号、主频、内核信息等）\ncat /etc/redhat-release  查看系统版本\n\n日志翻页 N\n:%s/old_word/new_word/g      进行替换，如果要在整个文件中进行替换，可以在命令后面加上%\n:s/^/#/        :start_line_num,end_line_numss/^/#/     注释多行内容\n:s/^#//    取消注释单行内容\n:start_line_num,end_line_nums/^#//   取消注释多行内容\n\nnetstat -lntp\nss -tuln\nlsof -i -P -n | grep LISTEN\nscp /etc/yum.repos.d/nginx.repo 192.0.2.10://etc/yum.repos.d/\n\n\nsort\n\nuserdel -r XX   删的彻底\nvim /etc/hostname   修改主机名\n0--6635  端口范围\n修改文件权限，可以使用-R选     chmod -R 755 /path/to/directory\n使用 ss -s 命令查看 tcp 链接状态\nvim /etc/rc.d/rc.local      开机自动执行、启动的文件\n netstat -n | grep TIME_WAIT\n\n whereis\n scp /etc/hosts 192.0.2.11:/etc/hosts\n\n sysctl -w net.ipv4.ip_forward=1   路由转发"
+        },
+        {
+          "type": "heading",
+          "text": "mysql"
+        },
+        {
+          "type": "heading",
+          "text": "rpm"
+        },
+        {
+          "type": "code",
+          "text": "rpm -qa 查看有的包    -e   卸载\nrpm -qa | grep \"zabbix\"  查看版本\nrpm -e  卸载\n rpm -ivh package.rpm ：安装一个新的软件包，其中 \"-i\" 代表安装，\"-v\" 表示显示详细信息，\"-h\" 显示进度条。\n rpm -Uvh package.rpm ：升级一个已有的软件包，其中 \"-U\" 代表升级，其余参数与上述相同。\n rpm -ql 查看一个包安装了哪些文件\n rpm -qi 包名选项  -i （information） 查询软件信息  -p （package）  查询未安装的包信息，需要使用全包名\n\nrpm无法解决依赖            rpm   -force  强制安装    --nodice\nrpm -qc  配置文件路径  \"qc\" 是 \"query configuration 配置\" 的缩写。\n\nrpm -qf   查看某一个文件是那个软件产生的"
+        },
+        {
+          "type": "text",
+          "text": "+ 【1】软件名    【2】版本  【3】适用系统 【4】系统架构  【5】适用rpm体系软件"
+        },
+        {
+          "type": "heading",
+          "text": "yum"
+        },
+        {
+          "type": "code",
+          "text": "yum list installed | grep XXXX      查找指定包\nyum list 用于列出系统中已安装的软件包和可用的软件包\nyum install package_name ：使用 Yum 包管理器安装软件包，其中 \"install\" 为安装命令。\nyum update package_name ：使用 Yum 包管理器更新已有软件包，其中 \"update\" 为更新命令。\nyum remove package_name ：使用 Yum 包管理器删除软件包，其中 \"remove\" 为删除命令。\n\nyum repolist  查看源有多少包\nyum repoinfo   查看源有多少包  更详细\nyum clean, yum clean all   清除缓存目录下的软件包及旧的headers\nyum provides */命令\t\t\t\t# 查看命令是由哪个包提供的（这个命令很有帮助）\n\nyum update \t\t\t\t\t\t#更新升级所有软件包\nyum search string \t\t\t\t#根据关键字string查找安装包\n运行以下命令生成缓存\nyum clean all\nyum makecache"
+        },
+        {
+          "type": "heading",
+          "text": "vim"
+        },
+        {
+          "type": "code",
+          "text": "dG       全选并删除文本\nset list\nset nolist\nset nu：显示行号\nset nonu;隐藏行号\ny：复制选中的文本\nyy：复制当前行              3yy复制多行\nshift +d  删除后面的注释一起按"
+        },
+        {
+          "type": "heading",
+          "text": "cat"
+        },
+        {
+          "type": "code",
+          "text": "cat /proc/version （Linux查看当前操作系统版本信息）\ncat /proc/cpuinfo （linux cpu相关信息，包括型号、主频、内核信息等）\ncat /etc/redhat-release  查看系统版本\ncat  /proc/meminfo   查内存\ncat /proc/sys/net/ipv4/ip_forward           加1   临时生效    sysctl -p永久生效\ncat /etc/sysctl.conf             sysctl -p\ncat  /etc/contos-releasa    查看内核"
+        },
+        {
+          "type": "heading",
+          "text": "bash是什么"
+        },
+        {
+          "type": "text",
+          "text": "bash是一个命令处理器，运行在文本窗口中，并执行用户直接输入的命令"
+        },
+        {
+          "type": "text",
+          "text": "bash还能从文件中读取linux命令，称之为脚本"
+        },
+        {
+          "type": "text",
+          "text": "bash支持通配符、管道、命令替换、条件判断等逻辑控制语句"
+        },
+        {
+          "type": "heading",
+          "text": "grep"
+        },
+        {
+          "type": "code",
+          "text": "grep 'root' /etc/passwd                       过滤文件中带有root的内容\ngrep '^root' /etc/passwd                      过滤以root开头的行\ngrep 'bash$' /etc/passwd                      过滤以bash结尾的行\n grep -v  去除 什么     grep -E 查多个     grep -c  Yes    计数几个Yes   grep -rn 在目录下找关键词"
+        },
+        {
+          "type": "heading",
+          "text": "sed"
+        },
+        {
+          "type": "code",
+          "text": "修改前备份：sed -i.bak\nsed -r s/7000/7001/g 7001/redis.conf | grep 7001               只输出：sed -r\n sed -i s/7000/7001/g 7001/redis.conf             只修改"
+        },
+        {
+          "type": "heading",
+          "text": "awk"
+        },
+        {
+          "type": "code",
+          "text": "1.根据访问IP统计UV\nawk '{print $1}' access.log|sort | uniq -c |wc -l\n2.统计访问URI统计PV\nawk '{print $7}' access.log|wc -l\n3.查询访问最频繁的URL（-n按照数值大小排序；-k指定需要排序的列）\nawk '{print $7}' access.log|sort | uniq -c |sort -n -k 1 -r|more\n4.查询访问最频繁的IP\nawk '{print $1}' access.log|sort | uniq -c |sort -n -k 1 -r|more\n5.查询访问最频繁的前10的IP\nawk '{print $1}' access.log|sort | uniq -c |sort -n -k 1 -r|head -n 10"
+        },
+        {
+          "type": "text",
+          "text": "要查看用户访问量的 TOP 10，可以使用以下命令："
+        },
+        {
+          "type": "code",
+          "text": "awk '{print $1}' /var/log/apache2/access.log | sort | uniq -c | sort -nr | head\nawk -F \":\"  '{print $1}' /etc/passwd             awk -F \":\" '{print $1,$2,$3}' /etc/passwd  打印多列\nawk -F \":\" '{print $1\"--\"$3}' /etc/passwd\ndocker ps -a | awk '{print $1}' | tail -n +2 | xargs docker stop      tail -n   显示的行数\nxargs命令用来构建和执行命令行。它会获取来自前一个命令的输出，并将其作为参数传递给docker stop命令，从而停止每一个容器。\n\n awk -F \"/\" '{print $NF}' /etc/shells  NF打印 最后 一列"
+        },
+        {
+          "type": "text",
+          "text": "1. -F, --field-separator: 指定字段分隔符"
+        },
+        {
+          "type": "text",
+          "text": "2. -f, --file: 指定包含awk脚本的文件"
+        },
+        {
+          "type": "text",
+          "text": "3. -v, --assign: 定义变量并赋值"
+        },
+        {
+          "type": "text",
+          "text": "4. -i, --inplace: 直接修改文件内容"
+        },
+        {
+          "type": "text",
+          "text": "5. -W, --re-interval: 启用正则表达式中的重复操作符{m,n}"
+        },
+        {
+          "type": "text",
+          "text": "这条命令的含义是："
+        },
+        {
+          "type": "text",
+          "text": "1. 使用 `awk` 命令提取日志文件中的用户IP地址或主机名（这里假设日志文件路径为 `/var/log/apache2/access.log`）。\n2. 使用 `sort` 命令对提取出的用户IP地址或主机名进行排序。\n3. 使用 `uniq -c` 命令统计每个用户的访问量。\n4. 使用 `sort -nr` 命令按访问量进行逆序排序。\n5. 使用 `head` 命令显示前 10 行，即显示访问量最高的前 10 个用户。"
+        },
+        {
+          "type": "text",
+          "text": "print $X 第几列"
+        },
+        {
+          "type": "text",
+          "text": "这条命令会输出访问量最高的前 10 个用户的IP地址或主机名以及对应的访问量。"
+        },
+        {
+          "type": "heading",
+          "text": "看日志"
+        },
+        {
+          "type": "code",
+          "text": "可以进行多屏显示(ctrl + f 或者 空格键可以快捷键)\ntail  -n  10   test.log   查询日志尾部最后10行的日志\n\ntail -f  动态查看\n\ntail -n 20 filename (显示filename最后20行)\ntail -n +5 filename (从第5行开始显示文件)\n\nhead -n  10  test.log   查询日志文件中的头10行日志;\ncat 是由第一行到最后一行连续显示在屏幕上\n\nstat XXX  查看innod号 IO块     硬链接  访问 修改 时间  大小\n\nlastlog   所有用户的登陆情况"
+        },
+        {
+          "type": "heading",
+          "text": "日志切割、日志轮转"
+        },
+        {
+          "type": "text",
+          "text": ":::color1"
+        },
+        {
+          "type": "heading",
+          "text": "三、logrotate日志轮转"
+        },
+        {
+          "type": "text",
+          "text": "什么是日志轮转？ 自动切日志\n注：可以针对任何日志文件（rsyslog 日志、Nginx访问或错误日志…）\n一、logrotate (轮转，日志切割)"
+        },
+        {
+          "type": "text",
+          "text": "1. 如果没有日志轮转，日志文件会越来越大\n2. 将丢弃系统中最旧的日志文件，以节省空间\n3. logrotate本身不是系统守护进程，它是通过计划任务crond每天执行\nlogrotate 配置文件：\n主配置文件：/etc/logrotate.conf (决定每个日志文件如何轮转)\n配置日志轮转\n[root@example ~]# vim /etc/logrotate.conf\nweekly #轮转的周期，一周轮转，单位有年,月,日\nrotate 4 #保留4份\ncreate #轮转后创建新文件\ndateext #使用日期作为后缀\n#compress #日志轮替时,旧的日志进行压缩\ninclude /etc/logrotate.d #包含该目录下的配置文件,会引用该目录下面配置的文件"
+        },
+        {
+          "type": "text",
+          "text": "/var/log/wtmp { #对该日志文件设置轮转的方法\nmonthly #一月轮转一次\nminsize 1M #最小达到1M才轮转,否则就算时间到了也不轮转\ncreate 0664 root utmp #轮转后创建新文件，并设置权限\nrotate 2 #保留2份\n}"
+        },
+        {
+          "type": "text",
+          "text": "/var/log/btmp {\nmissingok #丢失不提示\nmonthly\ncreate 0600 root utmp\nrotate 1\n}"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "text",
+          "text": "rsyslog 日志管理"
+        },
+        {
+          "type": "heading",
+          "text": "常见的日志文件（系统、进程、应用程序）"
+        },
+        {
+          "type": "text",
+          "text": "#tail -f /var/log/messages #动态查看日志文件的尾部，系统主日志文件"
+        },
+        {
+          "type": "text",
+          "text": "#tail -f /var/log/secure #记录认证、安全的日志"
+        },
+        {
+          "type": "text",
+          "text": "tail /var/log/maillog #跟邮件postfix相关"
+        },
+        {
+          "type": "text",
+          "text": "tail /var/log/cron #crond、at进程产生的日志"
+        },
+        {
+          "type": "text",
+          "text": "tail /var/log/dmesg #和系统启动相关"
+        },
+        {
+          "type": "text",
+          "text": "tail /var/log/yum.log #yum的日志"
+        },
+        {
+          "type": "text",
+          "text": "tail -f /var/log/mysqld.log #MySQL日志"
+        },
+        {
+          "type": "text",
+          "text": "tail /var/log/xferlog #和访问FTP服务器相关"
+        },
+        {
+          "type": "text",
+          "text": "/var/log/boot.log #系统启动过程日志记录存放"
+        }
+      ]
+    },
+    {
+      "slug": "system",
+      "title": "系统管理与性能",
+      "summary": "SSH、定时任务、时间同步、系统资源和 DNS",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "CENTOS7   之前都是用service 启动服务的"
+        },
+        {
+          "type": "text",
+          "text": "当SSH远程连接无法建立时，可能的原因如下所列："
+        },
+        {
+          "type": "heading",
+          "text": "ssh远程链接不上的原因"
+        },
+        {
+          "type": "text",
+          "text": "1.  网络连接问题：\n- 目标主机的IP地址或主机名不正确。\n- 网络连接不稳定或存在问题。\n- 防火墙阻止了SSH连接。\n2.  SSH服务问题：\n- SSH服务未在目标主机上运行。\n- SSH服务配置错误（如端口号、允许的用户等）。\n3.  密钥认证问题：\n- 本地计算机的私钥与目标主机上的公钥不匹配。\n- 目标主机的`authorized_keys`文件中未包含本地计算机的公钥。\n4.  SSH端口问题：\n- 目标主机的SSH服务端口不是默认的22端口，需要指定正确的端口号。\n5.  SSH配置问题：\n- 本地计算机或目标主机的SSH配置文件存在错误。\n6.  目标主机资源问题：\n- 目标主机资源耗尽，导致SSH连接失败。\n7.  权限问题：\n- 没有足够的权限连接到目标主机。\n- 目标主机拒绝了连接请求。\n8.  日志问题：\n- SSH服务日志中可能包含有关连接失败的详细信息。"
+        },
+        {
+          "type": "heading",
+          "text": "用命令打印java堆栈信息"
+        },
+        {
+          "type": "text",
+          "text": "jps -l"
+        },
+        {
+          "type": "heading",
+          "text": "crontab"
+        },
+        {
+          "type": "text",
+          "text": "看 /var/log/cron.log这个文件就可以，可以用tail -f /var/log/cron.log观察"
+        },
+        {
+          "type": "text",
+          "text": "查看系统中所有用户的定时任务： crontab -l -u username"
+        },
+        {
+          "type": "text",
+          "text": "列出系统中所有的定时任务配置文件：  ls /etc/cron.d/"
+        },
+        {
+          "type": "text",
+          "text": "查看系统中所有的定时任务执行记录：grep cron /var/log/syslog"
+        },
+        {
+          "type": "heading",
+          "text": "运维"
+        },
+        {
+          "type": "heading",
+          "text": "检测nginx访问成功状态码200 的IP及次数"
+        },
+        {
+          "type": "code",
+          "text": "cat /var/log/nginx/access.log | awk '$9 == \"200\" {print $1}' | sort | uniq -c | sort -nr"
+        },
+        {
+          "type": "heading",
+          "text": "列出查找较多的 time_wait连接"
+        },
+        {
+          "type": "code",
+          "text": "netstat -n | grep TIME_WAIT\nnetstat -n是一个用于显示网络状态信息的命令"
+        },
+        {
+          "type": "heading",
+          "text": "客户反应调取后端接口时特别慢，你会如何排查？请写出排查思路。"
+        },
+        {
+          "type": "text",
+          "text": "1.  确认问题：首先要确认客户所反映的问题是否真实存在，可以通过自己尝试调取后端接口来验证。\n2.  网络连接：检查网络连接是否正常。使用ping命令测试与后端服务器的网络连通性，并检查网络延迟。如果网络延迟较高，可能会导致接口调用变慢。\n3.  服务器负载：检查后端服务器的负载情况。使用top或htop命令查看服务器的CPU、内存和磁盘使用情况，以及当前运行的进程数，确认是否有服务器资源瓶颈。\n4.  数据库查询：如果后端接口需要与数据库交互，可以检查数据库的性能。确认数据库查询是否过于复杂或者缺乏必要的索引，导致查询速度变慢。\n5.  日志分析：查看后端服务的日志，确认是否有异常报错或者慢查询的情况。日志中可能会提供一些线索，帮助定位问题。\n6.  代码分析：检查后端接口的代码，确认是否存在性能问题，比如循环嵌套、不必要的IO操作等。代码中可能存在一些性能瓶颈。\n7.  缓存使用：确认是否可以通过缓存来提高接口访问速度，比如使用Redis或Memcached等缓存技术来缓存数据，减少对数据库的访问。\n8.  监控系统：如果有监控系统，可以查看历史性能数据，确认是否是近期出现的问题，以及性能指标的变化情况。\n9.  升级优化：如果确定问题出在后端服务本身，可以考虑对服务进行优化，升级硬件配置，或者优化代码逻辑，以提高接口响应速度。"
+        },
+        {
+          "type": "heading",
+          "text": "禁止 ip 192.0.2.12 访问本地80端口"
+        },
+        {
+          "type": "code",
+          "text": "iptables -A INPUT -s 192.0.2.12 -p tcp --dport 80 -j DROP"
+        },
+        {
+          "type": "text",
+          "text": "向iptables的输入链（INPUT）中添加一条规则，指定源IP地址为192.0.2.12，传输协议为TCP，目标端口为80，并设置动作为DROP，即丢弃该IP地址访问本地80端口的数据包。"
+        },
+        {
+          "type": "text",
+          "text": "请注意，这条规则是临时性的，重启后将失效。如果需要永久生效，可以将规则保存到iptables配置文件中。 /etc/sysconfig/iptables"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix-server 老是自动重启   要改什么参数"
+        },
+        {
+          "type": "text",
+          "text": "看日志"
+        },
+        {
+          "type": "heading",
+          "text": "pxe批量安装centos7系统"
+        },
+        {
+          "type": "heading",
+          "text": "JDK里面都包含什么？"
+        },
+        {
+          "type": "text",
+          "text": "jdk全称：java development kit，其意思是java开发工具包。jdk是sun公司开发的，jdk包括jre（java runtime environment）java运行环境，一堆java工具[java的编译器（java c.exe），java解释执行器（java.exe）]和java基础的类库（有3000多类，常用的类150多个）。"
+        },
+        {
+          "type": "text",
+          "text": "JRE(Java Runtimely Environment)，java运行环境，只能运行.class文件，不能编译，针对用户。JRE，包含一个JVM（java虚拟机），与java核心类库与其所支持的文件。与JDK不同，它不包含开发工具—编译器，调试器和其他工具。 jre它的地位就好比一台PC机，编写的java程序一定要jre才可以运行，只要你的电脑安装了jre，那么就能够正确的运行java应用程序。"
+        },
+        {
+          "type": "text",
+          "text": "JVM(java Virtual Machine ) ，Java虚拟机，Java运行环境。Java虚拟机，是一种虚拟出来的计算机，是通过在实际的计算机上模拟仿真各种计算机功能来实现的。"
+        },
+        {
+          "type": "text",
+          "text": "jre（java的运行环境）、jvm（java虚拟机）、java类库（包含多种模块）"
+        },
+        {
+          "type": "heading",
+          "text": "TCP/UDP协议特点--"
+        },
+        {
+          "type": "text",
+          "text": "TCP（传输控制协议）是一种面向连接的协议，提供可靠的字节流传输，确保数据按照正确的顺序到达目的地。TCP 在传输过程中进行错误检测和重传，并提供拥塞控制机制。"
+        },
+        {
+          "type": "text",
+          "text": "UDP（用户数据报协议）是一种无连接的协议，不保证数据的可靠性和按序到达，数据包在传输过程中可能会丢失、重复或乱序。UDP 的传输方式更加高效，适用于需要快速传输数据而不需要保证可靠性的场景，如音频、视频流等"
+        },
+        {
+          "type": "text",
+          "text": "TCP特点:"
+        },
+        {
+          "type": "text",
+          "text": "1，可靠，数据传输无差错，不重复，不丢失，按序到达。"
+        },
+        {
+          "type": "text",
+          "text": "2，在数据传输之前发送方和接收方先建立连接，三次握手"
+        },
+        {
+          "type": "text",
+          "text": "UDP特点:"
+        },
+        {
+          "type": "text",
+          "text": "1，不用握手，直接传输，速度快"
+        },
+        {
+          "type": "text",
+          "text": "2，没有确认机制，不可靠"
+        },
+        {
+          "type": "text",
+          "text": "3，传输有大小限制"
+        },
+        {
+          "type": "heading",
+          "text": "Linux服务器出现异常和卡顿排查思路和步骤"
+        },
+        {
+          "type": "text",
+          "text": "1、CPU 占用率过高：当 CPU 占用率过高时，系统的响应速度会变慢，甚至出现卡顿现象。常见的原因包括进程的死循环、CPU 密集型的任务等。"
+        },
+        {
+          "type": "text",
+          "text": "持续观察内存使用情况，3s输出一次                     free -h -s 3"
+        },
+        {
+          "type": "text",
+          "text": "2、内存使用过高：当内存使用过高时，系统会使用交换分区（swap），这会导致系统的响应速度变慢，甚至出现卡顿现象。常见的原因包括内存泄漏、进程使用过多的内存等。"
+        },
+        {
+          "type": "text",
+          "text": "当存放日志、jar包文件、数据库备份文件过多也会导致系统性能下降，系统崩溃"
+        },
+        {
+          "type": "code",
+          "text": "df -h"
+        },
+        {
+          "type": "text",
+          "text": "3、网络带宽不足：当网络带宽不足时，网络传输速度会变慢，甚至出现卡顿现象。常见的原因包括网络拥塞、网络带宽不足等。"
+        },
+        {
+          "type": "text",
+          "text": "没有nload命令的需要下载；"
+        },
+        {
+          "type": "text",
+          "text": "#等待下载完                  yum -y install nload"
+        },
+        {
+          "type": "text",
+          "text": "#直接使用命令查看            nload"
+        },
+        {
+          "type": "text",
+          "text": "4、硬盘 I/O 过高：当硬盘 I/O 过高时，系统的响应速度会变慢，甚至出现卡顿现象。常见的原因包括硬盘读写速度慢、文件系统损坏等。"
+        },
+        {
+          "type": "text",
+          "text": "vmstat  -d"
+        },
+        {
+          "type": "text",
+          "text": "5、进程数过多：当系统中运行的进程数过多时，会导致系统资源的竞争，从而导致系统的响应速度变慢，甚至出现卡顿现象。"
+        },
+        {
+          "type": "text",
+          "text": "top      各进程是按照CPU的占用量来排序的，按x键打开/关闭排序列的加亮效果。"
+        },
+        {
+          "type": "text",
+          "text": "按内存大小进行排序。按M键。"
+        },
+        {
+          "type": "text",
+          "text": "6、系统配置不当：当系统配置不当时，也会导致系统出现异常和卡顿现象。常见的原因包括系统内核参数设置不当、硬件配置不足、网络配置不当等。"
+        },
+        {
+          "type": "heading",
+          "text": "创建本地yum源"
+        },
+        {
+          "type": "text",
+          "text": "1. 加快软件包的安装速度：本地YUM源可以提供更快的软件包下载速度，因为软件包存储在本地服务器上，而不是从外部镜像站点下载。\n2. 离线安装：本地YUM源可以在没有互联网连接的情况下进行软件包安装，这对于一些安全性要求高的环境非常有用。\n3. 自定义软件包：管理员可以根据自己的需求定制本地YUM源，包括添加自己的软件包或修改现有软件包。"
+        },
+        {
+          "type": "text",
+          "text": "1、上传对应镜像"
+        },
+        {
+          "type": "text",
+          "text": "2、 mount     镜像    目标路径"
+        },
+        {
+          "type": "text",
+          "text": "3、到yum.repo.d目录下   创    name"
+        },
+        {
+          "type": "text",
+          "text": "制作本地RPM源"
+        },
+        {
+          "type": "text",
+          "text": "安装createrepo工具"
+        },
+        {
+          "type": "heading",
+          "text": "ssh和telne"
+        },
+        {
+          "type": "text",
+          "text": "ssh跟telnet"
+        },
+        {
+          "type": "text",
+          "text": "telnet是明码传输，ssh是加密传输。telnet通过TCP/IP协议来访问远程计算机来控制你的设备，其传输的数据和口令是明文形式的。这样攻击者就很容易得到你的口令和数据。其方式也很简单，他以中间人的身份冒充你的设备截取你的数据，然后再把假数据再传给你的远程设备，从而达到攻击的目的。SSH是替代Telnet和其他远程控制台管理应用程序的行业标准。SSH命令是加密的并以几种方式进行保密。"
+        },
+        {
+          "type": "heading",
+          "text": "udp跟tcp"
+        },
+        {
+          "type": "text",
+          "text": "TCP 是一种面向有连接的传输层协议，能够对自己提供的连接实施控制。适用于要求可靠传输的应用，例如文件传输。面向字节流，传输慢"
+        },
+        {
+          "type": "text",
+          "text": "使用 ss -s 命令查看 tcp 链接状态"
+        },
+        {
+          "type": "text",
+          "text": "UDP 是一种面向无连接的传输层协议，不会对自己提供的连接实施控制。适用于实时应用，例如：IP电话、视频会议、直播等。以报文的方式传输，效率高"
+        },
+        {
+          "type": "heading",
+          "text": "2  .zip解压"
+        },
+        {
+          "type": "text",
+          "text": "unzip   包     -d    指定路径"
+        },
+        {
+          "type": "heading",
+          "text": "Centos7和8的区别................."
+        },
+        {
+          "type": "heading",
+          "text": "4.时间服务器"
+        },
+        {
+          "type": "heading",
+          "text": "修改时间：date -s  时间"
+        },
+        {
+          "type": "heading",
+          "text": "ntpdate  ntp.aliyun.com"
+        },
+        {
+          "type": "heading",
+          "text": "自动校验时间"
+        },
+        {
+          "type": "heading",
+          "text": "6.打包压缩的全部方法在CentOS上，可以使用以下命令来压缩文件或目录："
+        },
+        {
+          "type": "text",
+          "text": "1. 压缩为 .zip 文件："
+        },
+        {
+          "type": "text",
+          "text": "zip -r compressed.zip directory"
+        },
+        {
+          "type": "text",
+          "text": "这将压缩名为`directory`的目录为`compressed.zip`文件。"
+        },
+        {
+          "type": "text",
+          "text": "2. 压缩为 .tar 文件："
+        },
+        {
+          "type": "text",
+          "text": "tar -cvf compressed.tar directory"
+        },
+        {
+          "type": "text",
+          "text": "这将使用 tar 命令将名为`directory`的目录压缩为`compressed.tar`文件。"
+        },
+        {
+          "type": "text",
+          "text": "3. 压缩为 .tar.gz 文件："
+        },
+        {
+          "type": "text",
+          "text": "tar -czvf compressed.tar.gz directory"
+        },
+        {
+          "type": "text",
+          "text": "这将使用 tar 和 gzip 命令将名为`directory`的目录压缩为`compressed.tar.gz`文件。"
+        },
+        {
+          "type": "text",
+          "text": "4. 压缩为 .tar.bz2 文件："
+        },
+        {
+          "type": "text",
+          "text": "tar -cjvf compressed.tar.bz2 directory"
+        },
+        {
+          "type": "text",
+          "text": "这将使用 tar 和 bzip2 命令将名为`directory`的目录压缩为`compressed.tar.bz2`文件。"
+        },
+        {
+          "type": "text",
+          "text": "5. 压缩为 .tar.xz 文件："
+        },
+        {
+          "type": "text",
+          "text": "tar -cJvf compressed.tar.xz directory"
+        },
+        {
+          "type": "text",
+          "text": "这将使用 tar 和 xz 命令将名为`directory`的目录压缩为`compressed.tar.xz`文件。"
+        },
+        {
+          "type": "text",
+          "text": "+ `-r`: 递归地压缩目录及其内容\n+ `-c`: 创建一个新的归档文件\n+ `-v`: 显示详细信息\n+ `-z`: 使用 gzip 压缩\n+ `-j`: 使用 bzip2 压缩\n+ `-J`: 使用 xz 压缩"
+        },
+        {
+          "type": "heading",
+          "text": "7.解压文件的全部方法"
+        },
+        {
+          "type": "text",
+          "text": "在CentOS上，可以使用以下命令来解压文件："
+        },
+        {
+          "type": "code",
+          "text": "1. 解压 .zip 文件：\nunzip file.zip\n\n2. 解压 .tar 文件：\ntar -xvf file.tar\n\n3. 解压 .tar.gz 文件：\ntar -xzvf file.tar.gz\n\n4. 解压 .tar.bz2 文件：\ntar -xjvf file.tar.bz2\n\n5. 解压 .tar.xz 文件：\ntar -Jxvf file.tar.xz"
+        },
+        {
+          "type": "text",
+          "text": "在上述命令中，选项解释如下："
+        },
+        {
+          "type": "text",
+          "text": "+ `-x`: 表示解压文件\n+ `-v`: 显示详细信息\n+ `-z`: 表示使用 gzip 解压\n+ `-j`: 表示使用 bzip2 解压\n+ `-J`: 表示使用 xz 解压"
+        },
+        {
+          "type": "heading",
+          "text": "8.使用mailx搭建邮件服务器，并且编写脚本实现监测nginx和mysql的端口是否存活，不存活，则通过邮件发送告警。"
+        },
+        {
+          "type": "heading",
+          "text": "写个计划任务"
+        },
+        {
+          "type": "heading",
+          "text": "这个监控适用于客户不想提供监控服务器"
+        },
+        {
+          "type": "text",
+          "text": "下载: yum -y install mailx"
+        },
+        {
+          "type": "text",
+          "text": "配置：vim   /etc/mail.rc"
+        },
+        {
+          "type": "text",
+          "text": "set from=<请在本机配置>"
+        },
+        {
+          "type": "text",
+          "text": "set smtp=smtps://smtp.163.com"
+        },
+        {
+          "type": "text",
+          "text": "set smtp-auth-user=<请在本机配置>"
+        },
+        {
+          "type": "text",
+          "text": "set smtp-auth-password=<请在本机配置>"
+        },
+        {
+          "type": "text",
+          "text": "set smtp-auth=login"
+        },
+        {
+          "type": "heading",
+          "text": "10.查看包的md5值"
+        },
+        {
+          "type": "text",
+          "text": "md5sum  +包名"
+        },
+        {
+          "type": "text",
+          "text": "校验MD5值一样再进行升级"
+        },
+        {
+          "type": "heading",
+          "text": "11.查看网关信息"
+        },
+        {
+          "type": "heading",
+          "text": "ip  route"
+        },
+        {
+          "type": "heading",
+          "text": "ip r"
+        },
+        {
+          "type": "heading",
+          "text": "route  -n"
+        },
+        {
+          "type": "heading",
+          "text": "df  -Th"
+        },
+        {
+          "type": "heading",
+          "text": "看文件系统，类型，容量，挂载"
+        },
+        {
+          "type": "heading",
+          "text": "13.查看内存"
+        },
+        {
+          "type": "heading",
+          "text": "free  -m    查看可用内存是free+buff/cache"
+        },
+        {
+          "type": "heading",
+          "text": "14.平均负载"
+        },
+        {
+          "type": "heading",
+          "text": "1.top"
+        },
+        {
+          "type": "heading",
+          "text": "查看核数按：1"
+        },
+        {
+          "type": "heading",
+          "text": "查看cpu空闲值：按d"
+        },
+        {
+          "type": "heading",
+          "text": "cpu排序：按c"
+        },
+        {
+          "type": "heading",
+          "text": "mem内存排序：按m"
+        },
+        {
+          "type": "heading",
+          "text": "2.uptime"
+        },
+        {
+          "type": "heading",
+          "text": "15.查看端口"
+        },
+        {
+          "type": "heading",
+          "text": "系统自带：ss -tanlp"
+        },
+        {
+          "type": "heading",
+          "text": "安装的： netstat  -tanlp"
+        },
+        {
+          "type": "heading",
+          "text": "16.对比两个文件的差异："
+        },
+        {
+          "type": "heading",
+          "text": "diff  file1.txt   file2.txt"
+        },
+        {
+          "type": "heading",
+          "text": "-u参数生成更详细的输出"
+        },
+        {
+          "type": "heading",
+          "text": "diff  -u  file1.txt  file2.txt"
+        },
+        {
+          "type": "heading",
+          "text": "17.查看目录大小"
+        },
+        {
+          "type": "heading",
+          "text": "du  -sh  目录路径"
+        },
+        {
+          "type": "heading",
+          "text": "查看目录详细文件大小"
+        },
+        {
+          "type": "heading",
+          "text": "du  -sh  目录/"
+        },
+        {
+          "type": "heading",
+          "text": "怎样查看系统inode号"
+        },
+        {
+          "type": "text",
+          "text": "首先，可以使用ls -i命令来查看当前目录下所有文件和目录的inode号。这个命令会列出文件名和它们对应的inode号。"
+        },
+        {
+          "type": "text",
+          "text": "其次，如果需要查看整个文件系统的inode信息，可以使用df -i命令。这个命令会显示文件系统的inode使用情况，包括总的inode数、已使用的inode数、空闲的inode数等。"
+        },
+        {
+          "type": "heading",
+          "text": "19.测试端口连通性："
+        },
+        {
+          "type": "heading",
+          "text": "telnet <主机名或IP地址> <端口号>"
+        },
+        {
+          "type": "heading",
+          "text": "20.横向扩容和纵向扩容是两种不同的服务器扩展方式。"
+        },
+        {
+          "type": "text",
+          "text": "1. 横向扩容：通过添加多台内存和CPU差不多的服务器来实现。这种扩容方式更适合于web层，因为web层具有以下特点：不需要太大的共享内存空间、线程之间通常依赖性不大、多是松耦合的外部互连接、可能需要不同的操作系统做不同类型的服务器。\n2. 纵向扩容：通过增加单个服务器的内存和CPU来实现。这种扩容方式适用于数据库层，因为数据库服务器需要更大的共享内存空间、很多相互依赖的线程、紧耦合的内部互连接。"
+        },
+        {
+          "type": "heading",
+          "text": "总的来说，横向扩容和纵向扩容各有其适用场景，选择哪种方式取决于具体的需求和资源限制。"
+        },
+        {
+          "type": "heading",
+          "text": "高可用和负载均衡的区别"
+        },
+        {
+          "type": "heading",
+          "text": "这是两个概念："
+        },
+        {
+          "type": "text",
+          "text": "高可用顾名思义就是尽量采取措施减少系统服务的中断时间，提高业务程序持续对外提供服务的能力（说简单点就是防止单点故障)。"
+        },
+        {
+          "type": "text",
+          "text": "负载均衡是将高并发的请求数据分发到不同的   集群节点，尽量平衡系统所有资源的压力，从而提升整个集群处理请求的能力"
+        },
+        {
+          "type": "heading",
+          "text": "1.临时设置linux系统文件句柄数"
+        },
+        {
+          "type": "heading",
+          "text": "ulimit  -n   句柄数"
+        },
+        {
+          "type": "text",
+          "text": "永久设置/etc/security/limits.conf"
+        },
+        {
+          "type": "heading",
+          "text": "如果一个进程需要同时打开大量的文件或网络连接，句柄限制就显得非常重要。"
+        },
+        {
+          "type": "heading",
+          "text": "如果句柄限制设置得太低，可能会导致进程无法打开足够的文件或连接，从而影响其正常运行"
+        },
+        {
+          "type": "text",
+          "text": "soft=  默认软限 =资源限制默认值                       hard默认硬限=系统默认最大的       最多65535   需要重新登才能激活"
+        },
+        {
+          "type": "heading",
+          "text": "dns域名解析过程"
+        },
+        {
+          "type": "heading",
+          "text": "（1）dig"
+        },
+        {
+          "type": "heading",
+          "text": "（2）yum  -y  install   bind-utils"
+        },
+        {
+          "type": "heading",
+          "text": "nslookup    www.baidu.com"
+        },
+        {
+          "type": "text",
+          "text": "dns查询的结果通常会在本地域名服务器进行缓存，如果本地域名服务器中有缓存，会跳过dns查询步骤。"
+        },
+        {
+          "type": "text",
+          "text": "如果没有缓存。会进行递归查询或迭代查询"
+        },
+        {
+          "type": "text",
+          "text": "当用户输入域名时，计算机会先查询本地DNS缓存，若未找到则向根域名服务器查询，再向顶级域名服务器、权威域名服务器查询，最终获取域名对应的IP地址，完成解析过程。"
+        },
+        {
+          "type": "heading",
+          "text": "查看mac地址"
+        },
+        {
+          "type": "code",
+          "text": "cat /sys/class/net/ens33/address"
+        },
+        {
+          "type": "text",
+          "text": "ifconfig 查询结果的ether字段就是对应网卡的mac地址"
+        },
+        {
+          "type": "heading",
+          "text": "linux把ip地址转化为mac地址"
+        },
+        {
+          "type": "text",
+          "text": "arp -n <ip_address>      方便定位出问题的机子  MAC地址的主要用途是在局域网中定位特定设备的物理地址"
+        },
+        {
+          "type": "heading",
+          "text": "CPU负载和CPU利用率"
+        },
+        {
+          "type": "text",
+          "text": "CPU负载是指系统中正在运行和等待运行的进程数，通常以过去1分钟、5分钟和15分钟内的平均负载来表示。高于CPU核心数的负载表示系统正在经历高负载。"
+        },
+        {
+          "type": "text",
+          "text": "CPU利用率是指CPU在特定时间段内的工作量，通常以百分比表示。它反映了CPU的使用程度，高CPU利用率可能意味着系统正在处理大量的计算任务。"
+        },
+        {
+          "type": "text",
+          "text": "在监控和优化系统性能时，同时关注CPU负载和CPU利用率是很重要的，可以更好地了解系统的负载情况，及时发现和解决潜在的性能问题。"
+        },
+        {
+          "type": "heading",
+          "text": "时间同步出问题    公网      或者私网"
+        },
+        {
+          "type": "text",
+          "text": "ntpdata ntp.aliyun.com"
+        },
+        {
+          "type": "text",
+          "text": "如果是私网出问题可能是  排除硬件芯片问题      公网定制crontab -e  定时同步"
+        },
+        {
+          "type": "heading",
+          "text": "如果服务器硬盘显示还有200G 但是存不进东西"
+        },
+        {
+          "type": "code",
+          "text": "df -h  df -i"
+        },
+        {
+          "type": "text",
+          "text": "for i in /*;do echo $i;find $i|wc -l;done"
+        },
+        {
+          "type": "text",
+          "text": "+ for i in /*;：遍历当前目录下的所有文件和子目录。\n+ do echo $i;：打印当前文件或子目录的路径。\n+ find $i | wc -l;：使用find命令查找当前文件或子目录中的所有文件，并使用wc -l命令统计文件的数量。\n+ ls -i /etc/hosts  #-i：查看inode号"
+        },
+        {
+          "type": "heading",
+          "text": "软连接和硬连接"
+        },
+        {
+          "type": "text",
+          "text": "1. 软链接（symbolic link）：\n- 软链接是指向文件或目录的路径的指针，类似于Windows系统中的快捷方式。\n- 创建软链接使用ln -s命令，语法为：ln -s 源文件 目标链接\n- 软链接可以跨文件系统，可以链接目录，并且可以链接不存在的文件。\n2. 硬链接（hard link）：\n- 硬链接是文件系统中的一个实体，指向文件的索引节点（inode），删除原文件不影响硬链接，但删除硬链接不会影响原文件。\n- 创建硬链接使用ln命令，语法为：ln 源文件 目标链接\n- 硬链接只能链接文件，不能链接目录，而且只能链接存在的文件。"
+        },
+        {
+          "type": "text",
+          "text": "innode号也一样"
+        },
+        {
+          "type": "text",
+          "text": "软链接的主要用途包括："
+        },
+        {
+          "type": "text",
+          "text": "1. 创建符号链接：软链接可以用来创建指向文件或目录的符号链接，方便用户访问文件或目录。\n2. 跨文件系统链接：软链接可以跨越不同的文件系统，使得可以在不同的存储设备之间创建链接。\n3. 更新和维护：软链接可以用于在不同的位置保持文件的一致性，当原文件更新时，软链接也会更新。"
+        },
+        {
+          "type": "text",
+          "text": "硬链接的主要用途包括："
+        },
+        {
+          "type": "text",
+          "text": "1. 节省存储空间：硬链接可以节省存储空间，因为多个硬链接指向同一个文件，不会产生额外的存储开销。\n2. 备份：可以使用硬链接创建文件的备份，因为硬链接指向同一份数据，不会占用额外的存储空间。\n3. 文件共享：多个用户可以共享同一个文件，通过创建硬链接，多个用户可以访问同一份数据，而不需要每个用户都拥有一份副本。"
+        },
+        {
+          "type": "heading",
+          "text": "NTP服务器时间同步部署 -- 内网环境下,亲测有效."
+        },
+        {
+          "type": "text",
+          "text": "[参考链接已省略]"
+        },
+        {
+          "type": "code",
+          "text": "命令】yum -y install ntp         #NTP两个软件包都会安装上  【命令】rpm –qa | grep ntp        #确认是否已安装ntp\n【命令】vi /etc/ntp.conf                #修改/etc/ntp.conf\n(1) 在server部分添加一下部分，并注释掉server 0 ~ n      server 127.127.1.1          #表示指定当前服务器作为NTP服务器\n开启ntp服务  systemctl restart ntpd.service       #修改配置文件后需重启服务  service ntpd status        #查看ntp服务状态,显示Running即可\n【命令】chkconfig ntpd on               #设置ntp开机启动\n开放主服务器的tcp和udp的123端口\n#查看端口是否被占用:       【命令】 netstat -apn|grep 123\n#若没有netstat,先安装:       【命令】 yum install net-tools\n#端口未被占用则开放端口:\n【命令】firewall-cmd --add-port=123/tcp --permanent\n【命令】firewall-cmd --add-port=123/udp --permanent\n#重启防火墙:       【命令】 systemctl restart firewalld.service\n\n#再查看123端口:      【命令】  netstat -apn|grep 123\n\n客户端配置(其他服务器)\n2.1下载ntp服务端(ntpdate):\n【命令】yum -y install ntp\n2.2 配置ntp服务\n 【命令】vi /etc/ntp.conf                #修改/etc/ntp.conf\n(1) 在server部分添加如下语句，将server指向主节点。注释掉server 0 ~ n\n\nserver 192.0.2.13\nFudge 192.0.2.13 stratum 10\n\n关闭ntp服务\n【命令】systemctl restart ntpd.service            #修改配置文件后需重启服务\n【命令】/bin/systemctl stop ntpd.service        #关闭ntp服务\n【命令】service ntpd status        #查看ntp服务状态,不显示Running即可\n\n.手动同步 (一般都用自动定时同步):\n\n【命令】ntpdate 192.0.2.13\n\n表示五分钟同步一次时间:\n\n*/5 * * * * /usr/sbin/ntpdate 192.0.2.13        #添加保存即可\n\n3.3.测试同步时间\n\n接下来就是同步测试,修改客户端时间:  date -s aa:bb:cc\n\n等5分钟后,输入: date  可以看到时间已同步"
+        },
+        {
+          "type": "text",
+          "text": "server 127.127.1.0\t\t\t\t\t#使用本地的时间 fudge 127.127.1.0 stratum 10\t\t#服务器的层级。作为局域网的时间同步"
+        },
+        {
+          "type": "text",
+          "text": "成功提示"
+        },
+        {
+          "type": "heading",
+          "text": "FTP和NFS是两种不同的网络文件传输协议"
+        },
+        {
+          "type": "text",
+          "text": "[参考链接已省略]                                  [参考链接已省略]"
+        },
+        {
+          "type": "text",
+          "text": "文件系统类型 FTP是一种基于客户端-服务器的协议，用于文件传输。NFS则是一种分布式文件系统协议，作为本地操作系统和远程文件系统之间的桥梁，可以实现跨平台文件共享。"
+        },
+        {
+          "type": "text",
+          "text": "传输速度和效率 由于FTP是基于客户端-服务器的协议，所以需要进行连接的建立和关闭，因此相对于NFS，FTP传输的速度较慢，效率也较低。而NFS则是通过一些标准和规定管理远程文件系统的，直接访问远程文件系统，传输速度和效率更高。"
+        },
+        {
+          "type": "text",
+          "text": "安全性 FTP协议的安全性比较差，数据传输时通常不加密，可能会被非法获取。而NFS使用一些安全机制来实现远程文件系统的访问和传输，因此相对于FTP，NFS更加安全可靠。"
+        },
+        {
+          "type": "text",
+          "text": "传输方式 FTP协议是通过FTP客户端和FTP服务器进行文件传输。而NFS通过共享文件系统的方式使用本地文件系统来挂载远程文件系统，实现文件共享。"
+        },
+        {
+          "type": "text",
+          "text": "总结： FTP协议是一种常见的文件传输协议，广泛应用于所有操作系统平台。"
+        },
+        {
+          "type": "text",
+          "text": "而NFS多用于UNIX和Linux中，虽然现在也有一些移植到其他平台的版本，但是还是没有FTP使用广泛。"
+        },
+        {
+          "type": "heading",
+          "text": "NFS服务搭建"
+        },
+        {
+          "type": "code",
+          "text": "1.安装nfs-utils与rpcbind服务\nyum -y install nfs-utils\nyum -y install rpcbind\n2.启动nfs-utils rpcbind\nsystemctl start nfs\nsystemctl start rpcbind\n\n3.做共享目录\n#添加硬盘\n#格式化文件系统\nmkfs.ext4 /dev/sdb\n#挂载\nmount /dev/sdb /mnt\n#制作nfs文件系统\nvim /etc/exports\n/mnt *(rw,no_root_squash,sync)（所有人为*，指定写IP）\n\n4.重启nfs-utils与rpcbind\nsystemctl restart nfs\nsystemctl restart rpcbind\n\n5.开机自动挂载\nvim /etc/fstab\n/dev/sdb/ /mnt ext4 defaults 0 0\n6.mount -a\n\n7.开机自启\nsystemctl enable nfs\nsystemctl enable rpcbind"
+        },
+        {
+          "type": "code",
+          "text": "1.1.安装nfs-utils与rpcbind服务\nyum -y install nfs-utils\nyum -y install rpcbind\n2.启动nfs-utils rpcbind\nsystemctl start nfs\nsystemctl start rpcbind\n\n3.挂载\nmount -t nfs 服务端IP:/mnt /mnt   -t:指定文件系统类型\n4.查看是否挂载\ndf -Th\n5.开机自动挂载\nvim /etc/fstab\n服务端IP:/mnt /mnt nfs defaults 0 0\n\n6.测试\n在客户端/mnt下创建文件或目录，然后在服务端/mnt下查看，若有在客户端创建的文件或目录，则测试成功。\n7.开机自启\nsystemctl enable nfs\nsystemctl enable rpcbind"
+        },
+        {
+          "type": "heading",
+          "text": "linux性能优化"
+        },
+        {
+          "type": "heading",
+          "text": "什么是PV和UV"
+        },
+        {
+          "type": "text",
+          "text": "1. PV（PageView）：累计页面访问量，即用户每次对网站的访问均被记录，用户对同一页面的多次访问，访问量累计。PV值通常用来衡量网站的流量大小，反映网站的访问频次和访问深度。\n2. UV（Unique Visitor）：独立访客数量，即访问网站的不同电脑的数量。UV值能够反映网站的受众数量和用户粘性，即网站的忠实用户数量和留存率。"
+        },
+        {
+          "type": "heading",
+          "text": "只下载不安装"
+        },
+        {
+          "type": "text",
+          "text": "[参考链接已省略]"
+        },
+        {
+          "type": "text",
+          "text": "要安装yum-utils软件包。如果系统中没有安装  yum install yum-utils"
+        },
+        {
+          "type": "text",
+          "text": "果命令下载软件包而不安装，并指定下载目录：   yum install --downloadonly --downloaddir=/root  nginx     适用于没安装过的APP"
+        },
+        {
+          "type": "text",
+          "text": "重新下载NGINX软件包，您可以使用以下命令来强制重新下载：  yum reinstall --downloadonly --downloaddir=/tmp/packages nginx   适用于已经有的APP"
+        },
+        {
+          "type": "heading",
+          "text": "进程和线程什么区别"
+        },
+        {
+          "type": "text",
+          "text": "#### 进程：每个进程都有独立的代码和数据空间（进程上下文），进程间的切换会有较大的开销，一个进程包含1--n个线程。（进程是资源分配的最小单位）"
+        },
+        {
+          "type": "heading",
+          "text": "线程：同一类线程共享代码和数据空间，每个线程有独立的运行栈和程序计数器(PC)，线程切换开销小。（线程是cpu调度的最小单位）"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，进程是操作系统中分配资源的基本单位，而线程是进程内的执行单元，多个线程共享同一个进程的资源。进程之间的切换开销比较大，而线程之间的切换开销比较小。同时，线程之间可以更方便地进行通信和共享数据。"
+        }
+      ]
+    },
+    {
+      "slug": "load",
+      "title": "服务器负载排查",
+      "summary": "从 top 输出判断负载，定位 CPU、内存与 I/O 瓶颈",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "要排查服务器负载过高的原因，可以采取以下步骤：  uptime"
+        },
+        {
+          "type": "text",
+          "text": "1.  使用top命令查看系统进程：运行`top`命令可以查看系统中正在运行的进程，以及各进程的资源占用情况。通过top命令可以查看CPU和内存的占用情况，以及哪些进程占用了较多的资源。\n2.  查看系统负载：在top命令输出的顶部，可以看到系统的负载情况。负载是指单位时间内等待运行的进程数，通常显示为三个值，分别代表1分钟、5分钟和15分钟的平均负载。如果这些值超过了系统的CPU核心数，表示系统负载过高。\n3.  查看CPU和内存使用情况：在top命令输出中，可以查看CPU和内存的使用率。如果CPU使用率持续高于正常水平，可能是由于某些进程占用了过多的CPU资源。同样，内存使用率过高也可能导致系统负载过高。\n4.  查看磁盘IO情况：高磁盘IO也可能导致系统负载过高。可以使用`iostat`命令查看磁盘IO情况，了解磁盘读写速度和等待情况。\n5.  查看网络流量：如果服务器负载过高，也可能是由于网络流量过大导致。可以使用`iftop`或`nload`等工具查看网络流量情况。\n6.  检查日志文件：查看系统日志文件，如/var/log/messages和/var/log/syslog，寻找异常或错误信息，可能有助于找出负载过高的原因。"
+        },
+        {
+          "type": "text",
+          "text": "在top命令的输出中，代表系统负载的值是显示在最顶部的三个数字，分别表示1分钟、5分钟和15分钟的平均负载。这些值通常显示在倒数第二行，类似于这样："
+        },
+        {
+          "type": "text",
+          "text": "load average: 1.23, 2.34, 3.45"
+        },
+        {
+          "type": "text",
+          "text": "这里的1.23、2.34和3.45分别表示1分钟、5分钟和15分钟的平均负载。如果这些值超过了系统的CPU核心数，表示系统负载过高。"
+        }
+      ]
+    },
+    {
+      "slug": "storage",
+      "title": "磁盘、RAID 与 LVM",
+      "summary": "分区、阵列、逻辑卷、Swap 与文件系统",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "fdisk -l 列出指定的外围设备的分区表状况\nlsblk查看现有的磁盘    展示的是逻辑磁盘及挂载关系。\np\t列出分区表\nn\t创建新的分区\nd\t删除一个分区\nv\t查看分区详细信息\ne\t扩展分区\nq\t不保存，退出\nw\t保存，退出\n\ndf -Th                展示的是文件系统的关系。 区别一目了然。\n\n永久挂载需要去/etc/fstab\n\nlvextend\n\n创建逻辑卷\ndf -i 查看iNode号满了没\nfor i in /*;do echo $i;find $i|wc -l;done\nls -i /etc/hosts  #-i：查看inode号\nstat /etc/hosts  查看inode信息\nfdisk -l /dev/sdb #查看磁盘分区信息\n\nblkid /dev/sdb1  #查看uuid和文件系统类型\n\n逻辑卷LVM--（Logical Volume Manager"
+        },
+        {
+          "type": "heading",
+          "text": "磁盘损坏修复"
+        },
+        {
+          "type": "text",
+          "text": "在Linux中，磁盘损坏的修复主要依赖于fsck命令。以下是修复损坏磁盘的一般步骤："
+        },
+        {
+          "type": "text",
+          "text": "1. 检查磁盘：首先，你需要确定哪个磁盘需要修复。可以使用fdisk -l命令来查看所有可用的磁盘。\n2. 卸载磁盘：在进行修复之前，确保你已经卸载了有问题的磁盘分区。使用umount命令来卸载分区。\n3. 运行fsck：运行fsck命令来检查和修复文件系统的问题。你需要指定要检查的磁盘和分区，例如：fsck /dev/sda1。如果系统询问是否要修复，选择\"yes\"。\n4. 检查和跳过坏块：如果fsck找到了坏块，你可以选择跳过它们。使用-s选项可以显示进度，使用-v选项可以显示详细信息。\n5. 重新挂载分区：一旦修复完成，你可以重新挂载分区。使用mount命令来完成这一步。\n6. 检查修复情况：运行badblocks命令来检查是否还有坏块。如果没有坏块，那么修复就完成了。"
+        },
+        {
+          "type": "text",
+          "text": "请注意，对于已经挂载的分区，直接运行fsck命令可能会有风险，可能导致系统崩溃。因此，在修复之前，建议先建立一个快照或者在一个安全的环境中进行操作。"
+        },
+        {
+          "type": "text",
+          "text": "此外，对于带有S.M.A.R.T（自我监控分析报告技术）的现代磁盘，使用smartctl命令可能更为可靠和高效。如果你的系统上已经安装了smartmontools包，你可以使用smartctl -H /dev/sdX命令来修复硬盘，其中/dev/sdX是你要修复的硬盘设备名。"
+        },
+        {
+          "type": "text",
+          "text": "、"
+        },
+        {
+          "type": "heading",
+          "text": "安装Linux系统对硬盘分区时，必须有两种分区类型是哪两个"
+        },
+        {
+          "type": "text",
+          "text": "根分区和交换分区。                             根分区是Linux系统的安装目录，交换分区用于虚拟内存，帮助系统处理内存不足的情况。"
+        },
+        {
+          "type": "text",
+          "text": "Linux系统的根分区（/）和交换分区是在安装操作系统时自动创建的。"
+        },
+        {
+          "type": "text",
+          "text": "根分区是Linux系统的主要文件系统，包含操作系统的核心文件和目录。它通常会被安装程序自动创建，并被分配一定的磁盘空间来存储操作系统的文件和用户数据。"
+        },
+        {
+          "type": "text",
+          "text": "交换分区是用于虚拟内存的一种特殊分区，用于在物理内存不足时作为临时存储空间。在大多数情况下，安装程序也会自动创建交换分区。"
+        },
+        {
+          "type": "heading",
+          "text": "linux下使用dd命令测试磁盘的读写速度"
+        },
+        {
+          "type": "text",
+          "text": "[参考链接已省略]"
+        },
+        {
+          "type": "code",
+          "text": "dd if=/tmp/testfile of=/dev/null bs=1M\nif=/tmp/testfile：从/tmp/testfile文件读取数据。  （if表示input file）\nof=/dev/null：将数据丢弃，以便只测试读取速度而不保存数据。 （of表示output file）\nbs=1M：设置块大小为1MB。"
+        },
+        {
+          "type": "code",
+          "text": "dd if=/dev/zero of=/tmp/testfile bs=1M count=1000 conv=fdatasync\nif=/dev/zero：从/dev/zero设备读取数据（无限的零数据流） 。  （if表示input file ）\nof=/tmp/testfile：将数据写入到/tmp/testfile文件中。 （of表示output file）\nbs=1M：设置块大小为1MB。\ncount=1000：写入1000个1MB大小的块，总共1GB的数据。\nconv=fdatasync：在每次写入后，等待数据同步到磁盘。"
+        },
+        {
+          "type": "code",
+          "text": "dd if=/dev/zero of=/tmp/testfile bs=4k count=100k oflag=direct\nif=/dev/zero：从/dev/zero设备读取数据（无限的零数据流）。\nof=/tmp/testfile：将数据写入到/tmp/testfile文件中。\nbs=4k：设置块大小为4KB。\ncount=100k：写入100k个4KB大小的块，总共400MB的数据。\noflag=direct：绕过文件系统缓存，直接进行I/O操作。"
+        },
+        {
+          "type": "text",
+          "text": "总结"
+        },
+        {
+          "type": "text",
+          "text": "+ /dev/zero 是一个特殊的文件，当你读它的时候会得到无限的空字符，可用来初始化文件，不产生IO\n+ /dev/null 也是一个特殊的文件，它丢弃一切写入其中的数据，被称为黑洞，也不产生IO\n+ 网络硬盘受存储带宽的影响，一旦带宽被打满，硬盘读写速度也就慢了"
+        },
+        {
+          "type": "heading",
+          "text": "vmstat -d 查看磁盘IO"
+        },
+        {
+          "type": "text",
+          "text": "iostat -d。该命令将显示系统中各个磁盘的IO使用情况，包括每秒的读写速度、IO等待时间等信息。"
+        },
+        {
+          "type": "heading",
+          "text": "raid0、raid1、raid5磁盘阵列各自特点"
+        },
+        {
+          "type": "text",
+          "text": ":::color1\nRAID 0、RAID 1和RAID 5磁盘阵列各自的特点如下："
+        },
+        {
+          "type": "text",
+          "text": "RAID 0："
+        },
+        {
+          "type": "text",
+          "text": "特点：通过条带化(striping)技术将数据均匀地分布在多个磁盘上，提供较高的数据传输性能。数据被分散存储在不同的磁盘上，可以同时读写多个磁盘，提高数据访问速度。"
+        },
+        {
+          "type": "text",
+          "text": "硬盘数量：至少需要两个硬盘。"
+        },
+        {
+          "type": "text",
+          "text": "容灾级别：没有冗余性，一颗硬盘故障将导致所有数据丢失。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 1："
+        },
+        {
+          "type": "text",
+          "text": "特点：使用镜像技术，将数据同时写入两个硬盘，提供数据冗余性和高可靠性。每个磁盘都存储完全相同的数据，如果一颗硬盘出现故障，数据仍然可以从另一颗硬盘读取。"
+        },
+        {
+          "type": "text",
+          "text": "硬盘数量：至少需要两个硬盘。"
+        },
+        {
+          "type": "text",
+          "text": "容灾级别：可以容忍一颗硬盘故障，数据仍然可用。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 5："
+        },
+        {
+          "type": "text",
+          "text": "特点：使用条带化和分布式奇偶校验(distributed parity)技术，将数据和奇偶校验信息分布存储在多个磁盘上。这样可以提供良好的数据读取性能和一定程度的冗余性。奇偶校验信息可以用于恢复一个故障磁盘上的数据。"
+        },
+        {
+          "type": "text",
+          "text": "硬盘数量：至少需要三个硬盘。"
+        },
+        {
+          "type": "text",
+          "text": "容灾级别：可以容忍一颗硬盘故障，数据仍然可用。"
+        },
+        {
+          "type": "text",
+          "text": "总体来说，RAID 0提供最佳的数据传输性能和存储容量，但没有冗余性；RAID 1提供高可靠性和冗余性，但硬盘使用率较高；RAID 5则平衡了数据传输性能、存储容量和冗余性，但需要至少三个硬盘。选择哪种RAID级别取决于实际需求和使用场景。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 0提供了性能提升，但没有冗余和容错能力。   需要两块磁盘   数据容易丢失   容灾级别：没有冗余性，一颗硬盘故障将导致所有数据丢失。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 1提供了磁盘镜像，具有较好的数据冗余和可靠性，但存储容量较低。   需要两块磁盘 ，    容灾级别：可以容忍一颗硬盘故障，数据仍然可用。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 5提供了容量利用、性能和冗余的平衡，但需要至少3个磁盘驱动器。 有校验机制 防止数据丢失  性能和安全方面比较好  可以容忍一颗硬盘故障，数据仍然可用。"
+        },
+        {
+          "type": "text",
+          "text": "RAID 10结合了性能和冗余备份的优势。 至少四块硬盘来实现"
+        },
+        {
+          "type": "text",
+          "text": "RAID的效验机制主要包括以下几种："
+        },
+        {
+          "type": "text",
+          "text": "1. 奇偶校验：RAID 5和RAID 6采用奇偶校验来实现数据的校验和纠错。在RAID 5中，每个数据块的奇偶校验信息存储在其他硬盘上，而在RAID 6中，有两个独立的校验块。当读取数据时，系统可以使用校验信息来检测和恢复硬盘中的错误数据。\n2. 镜像备份：RAID 1和RAID 10通过将数据镜像备份到另一组硬盘上来提供冗余备份。当一个硬盘发生故障时，系统可以使用镜像备份中的数据来保证数据的完整性。\n3. 条带间校验：有些RAID控制器支持在条带间进行校验，以检测数据块之间的错误。这种校验机制可以帮助系统在发生数据错误时及时纠正。"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，RAID的效验机制旨在提供数据的完整性和可靠性，以防止数据丢失或损坏。不同的RAID级别采用不同的效验方式，用户可以根据自己的需求选择适合的RAID级别来保护数据。"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "heading",
+          "text": "服务器的硬件/厂家"
+        },
+        {
+          "type": "text",
+          "text": "服务器的硬件通常包括以下组件："
+        },
+        {
+          "type": "text",
+          "text": "1. 处理器（CPU）： 用于执行计算任务的中央处理器。"
+        },
+        {
+          "type": "text",
+          "text": "2. 内存（RAM）：   用于存储临时数据和程序代码的内存。"
+        },
+        {
+          "type": "text",
+          "text": "3. 存储设备：           用于存储数据和程序的硬盘驱动器或固态硬盘。"
+        },
+        {
+          "type": "text",
+          "text": "4. 网络接口卡：       用于连接服务器到网络的网络接口卡。"
+        },
+        {
+          "type": "text",
+          "text": "5. 电源供应器：       用于为服务器提供电力的电源供应器。"
+        },
+        {
+          "type": "text",
+          "text": "6. 冷却系统：           用于保持服务器温度在安全范围内的冷却系统，如风扇或散热器。"
+        },
+        {
+          "type": "text",
+          "text": "7. 主板：                  连接所有硬件组件的主板。"
+        },
+        {
+          "type": "text",
+          "text": "8. 显卡（可选）：              用于处理图形任务的显卡。"
+        },
+        {
+          "type": "text",
+          "text": "9. RAID控制器（可选）：  用于管理磁盘阵列的RAID控制器。"
+        },
+        {
+          "type": "text",
+          "text": "这些硬件组件共同工作，使服务器能够执行计算任务并提供服务。"
+        },
+        {
+          "type": "text",
+          "text": "一些知名的服务器制造商包括："
+        },
+        {
+          "type": "text",
+          "text": "1. 惠普企业（HPE）\n2. 戴尔科技（Dell Technologies）\n3. 超微电脑（Supermicro）\n4. IBM\n5. 富士通（Fujitsu）\n6. 甲骨文（Oracle）\n7. 联想（Lenovo）\n8. 苹果（Apple）\n9. 华为（Huawei）\n10. 浪潮集团（Inspur）"
+        },
+        {
+          "type": "text",
+          "text": "这些公司都提供各种类型和规模的服务器产品，以满足不同客户的需求。"
+        },
+        {
+          "type": "heading",
+          "text": "流程     Logical Volume Manger"
+        },
+        {
+          "type": "text",
+          "text": "[参考链接已省略]"
+        },
+        {
+          "type": "text",
+          "text": "做成物理卷： pv ------- sdb1、sdb2 打pv的标记。"
+        },
+        {
+          "type": "text",
+          "text": "加入卷组：  vg-------- 卷组里面包含：sdb1  sdb2,建立在PV之上。"
+        },
+        {
+          "type": "text",
+          "text": "逻辑卷   lv  -------  逻辑卷是从卷组里面拿空间出来做成的逻辑卷,在起个名,建立在VG之上"
+        },
+        {
+          "type": "text",
+          "text": "制作文件系统------mkfs.xfs    lvm路径"
+        },
+        {
+          "type": "text",
+          "text": "挂载 ------mount   使用lvm"
+        },
+        {
+          "type": "text",
+          "text": "pvcreate /dev/sdb #创建pv"
+        },
+        {
+          "type": "text",
+          "text": "vgcreate vg1 /dev/sdb   #创建vg"
+        },
+        {
+          "type": "text",
+          "text": "lvcreate -L 150M -n lv1 vg1  #创建lv"
+        },
+        {
+          "type": "text",
+          "text": "添加完fstab   mount -a 直接自动挂载"
+        },
+        {
+          "type": "text",
+          "text": "mkfs.xfs"
+        },
+        {
+          "type": "text",
+          "text": "mkfs.ext4"
+        },
+        {
+          "type": "text",
+          "text": "mount"
+        },
+        {
+          "type": "text",
+          "text": "pvs  #查看pv"
+        },
+        {
+          "type": "text",
+          "text": "pvscan  #查看pv"
+        },
+        {
+          "type": "text",
+          "text": "vgdisplay #查看vg"
+        },
+        {
+          "type": "text",
+          "text": "vgs  #查看vg"
+        },
+        {
+          "type": "heading",
+          "text": "扩大VG vgextend"
+        },
+        {
+          "type": "text",
+          "text": "pvcreate /dev/sdc   创建pv"
+        },
+        {
+          "type": "text",
+          "text": "vgextend vg1 /dev/sdc       #vg1卷组名字，将/dev/sdc扩展到vg1中"
+        },
+        {
+          "type": "text",
+          "text": "lvs查"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# lvextend -l 850M /dev/vg1/lv1  #扩展到850M"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# lvextend -L +850M /dev/vg1/lv1 #在原有基础上加850M"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# xfs_growfs /dev/vg1/lv1  #xfs扩容"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# resize2fs /dev/vg1/lv2   #ext4扩容"
+        },
+        {
+          "type": "heading",
+          "text": "解除挂载：umount  挂载点"
+        },
+        {
+          "type": "heading",
+          "text": "强制解除： umount -f  挂载点"
+        },
+        {
+          "type": "heading",
+          "text": "交换分区"
+        },
+        {
+          "type": "text",
+          "text": "free -h  里面的交换分区用了一半了  但是"
+        },
+        {
+          "type": "heading",
+          "text": "什么是Swap？为什么需要Swap？"
+        },
+        {
+          "type": "text",
+          "text": "- Swap是一种虚拟内存技术，用于将内存中暂时不需要的数据移到磁盘空间中，以释放内存空间供其他程序使用。当物理内存不足时，Swap可以充当扩展内存的角色，避免系统因内存不足而崩溃。"
+        },
+        {
+          "type": "heading",
+          "text": "如何查看系统中Swap的使用情况？"
+        },
+        {
+          "type": "text",
+          "text": "- 使用命令free -h可以查看系统的内存和Swap使用情况。"
+        },
+        {
+          "type": "heading",
+          "text": "制作流程"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# fdisk /dev/sdd  #分一个主分区出来"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# partprobe /dev/sdd #刷新分区表"
+        },
+        {
+          "type": "text",
+          "text": "mkswap /dev/sdd1  #初始化"
+        },
+        {
+          "type": "text",
+          "text": "blkid /dev/sdd1  #查看UUID"
+        },
+        {
+          "type": "text",
+          "text": "vim /etc/fstab  #制作开机挂载     /dev/sdd1       swap    swap    defaults        0 0"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# swapon -a #激活swap分区(读取/etc/fstab)"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# swapon -s"
+        },
+        {
+          "type": "text",
+          "text": "swapon -s"
+        },
+        {
+          "type": "text",
+          "text": "#swapoff /dev/sdd1  #关闭swap分区"
+        },
+        {
+          "type": "heading",
+          "text": "磁盘分区介绍"
+        },
+        {
+          "type": "text",
+          "text": "Linux磁盘分区主要有两种方式，一种是MBR，另一种是GPT。根据Linux磁盘分的大小，来选择一种分区方式。"
+        },
+        {
+          "type": "text",
+          "text": "——MBR分区格式：最大支持 2 TB 的磁盘。"
+        },
+        {
+          "type": "text",
+          "text": "——GPT分区格式：最大支持 18 EB。"
+        },
+        {
+          "type": "text",
+          "text": "MBR分区方案特点："
+        },
+        {
+          "type": "text",
+          "text": "1、最多支持四个主分区，"
+        },
+        {
+          "type": "text",
+          "text": "可以把最后一个分区作为扩展分区！！！！"
+        },
+        {
+          "type": "text",
+          "text": "要么就三个主分区，留一个逻辑分区！（扩展分区）"
+        },
+        {
+          "type": "text",
+          "text": "2、在Linux上使用扩展分区和逻辑分区最多可以创建15个分区，"
+        },
+        {
+          "type": "text",
+          "text": "3、由于分区中的数据以32位存储，使用MBR分区是最大支持2T空间。"
+        },
+        {
+          "type": "text",
+          "text": "4、fdisk管理工具只能创建MBR分区"
+        },
+        {
+          "type": "text",
+          "text": "GPT分区方案特点"
+        },
+        {
+          "type": "text",
+          "text": "1、是UEFI标准的一部分，主板必须要支持UEFI标准"
+        },
+        {
+          "type": "text",
+          "text": "2、GPT分区列表支持最大128PB(1PB=1024TB)"
+        },
+        {
+          "type": "text",
+          "text": "3、可以定义128个分区"
+        },
+        {
+          "type": "text",
+          "text": "4、没有主分区，扩展分区和逻辑分区的概念，所有分区都能格式化"
+        },
+        {
+          "type": "text",
+          "text": "5、 gdisk管理工具可以创建GPT分区"
+        },
+        {
+          "type": "text",
+          "text": "存储容量：是该存储设备上可以存储数据的最大数量，通常使用千字节（kb kilobyte）、兆字节（MB megabyte）、吉字节（GB, gigabyte）、太字节（TB ，terabyte）和PB(Petabyte)、EB(Exabyte)等来衡量。\n1KB=2(10)B=1024B； 括号中的数字为2的指数(即多少次方)\n1MB=2(10)KB=1024KB=2(20)B；\n1GB=1024MB=2(30)B。\n1TB=1024GB=2(40)B\n1PB=1024TB=2(50)B\n1EB==1024PB=2(60)B"
+        },
+        {
+          "type": "text",
+          "text": "fdisk /dev/sdb     d  删除     unmount  -f"
+        },
+        {
+          "type": "heading",
+          "text": "文件系统 ext4和xfs的区别"
+        },
+        {
+          "type": "text",
+          "text": "1.首先是从性能方面去看 xfs在处理大文件的时候表现的很出色，而ext4在处理小文件的时候很好；"
+        },
+        {
+          "type": "text",
+          "text": "1.1 高并发方面的话xfs性能比ext4高5-10%左右；（也就是说xfs大文件 高并发  。 ext4小文件  相对来说并发低）"
+        },
+        {
+          "type": "text",
+          "text": "2.其次是文件大小限制。xfs可以支持单个文件打下为16TB到16EB,而ext4可以支持单个文件大小是在16GB到16TB；"
+        },
+        {
+          "type": "text",
+          "text": "3.扩展性方面的话ext4不如xfs灵活；ext4在文件系统崩溃后恢复速度比xfs快 ，但是xfs对数据保护能力好"
+        },
+        {
+          "type": "text",
+          "text": "ext4就一个恢复速度快！！！！"
+        },
+        {
+          "type": "text",
+          "text": "大==xfs在处理大文件时较为出色，  小==ext4在处理小文件的时候很好；"
+        },
+        {
+          "type": "text",
+          "text": "高并发方面    xfs的性能比ext4高5-10%左右；"
+        },
+        {
+          "type": "text",
+          "text": "扩展性方面    ext4不如xfs灵活；"
+        },
+        {
+          "type": "text",
+          "text": "ext4在系统崩溃后恢复速度比xfs快，但是xfs对数据的保护性好；"
+        },
+        {
+          "type": "code",
+          "text": "df -Th  查看系统格式"
+        },
+        {
+          "type": "heading",
+          "text": "创建LVM的步骤包括以下五步："
+        },
+        {
+          "type": "text",
+          "text": "1. 创建物理卷：首先，需要将物理磁盘格式化为物理卷，并加入到LVM的系统中。可以使用pvcreate命令来创建物理卷。\n2. 创建卷组：接下来，需要创建一个卷组，将多个物理卷组合在一起。可以使用vgcreate命令来创建卷组。\n3. 创建逻辑卷：在卷组创建完成后，可以在卷组上创建逻辑卷。可以使用lvcreate命令来创建逻辑卷。\n4. 格式化：创建完逻辑卷后，需要将其格式化为所需的文件系统。可以使用mkfs命令来格式化逻辑卷。\n5. 挂载：最后，需要将逻辑卷挂载到指定的目录下，以便使用。可以使用mount命令来挂载逻辑卷。"
+        },
+        {
+          "type": "heading",
+          "text": "LVM（逻辑卷管理）的扩容步骤如下："
+        },
+        {
+          "type": "heading",
+          "text": "vg卷组内存够的情况下："
+        },
+        {
+          "type": "text",
+          "text": "1. 创建新的物理卷：使用pvcreate命令将新的磁盘分区转换为物理卷。\n2. 扩展卷组：使用vgextend命令将新的物理卷添加到现有的卷组中。\n3. 扩展逻辑卷：使用lvextend命令将逻辑卷扩展到新的物理卷。\n4. 扩展文件系统：根据使用的文件系统类型，使用相应的命令扩展文件系统的大小。例如，对于XFS文件系统，可以使用xfs_growfs命令。对于ext3或ext4文件系统，可以使用resize2fs命令。\n5. 挂载逻辑卷：如果需要，使用mount命令重新挂载逻辑卷。"
+        },
+        {
+          "type": "heading",
+          "text": "vg卷组内存不够的情况下："
+        },
+        {
+          "type": "text",
+          "text": "1. 扩展逻辑卷：使用lvextend命令将逻辑卷扩展到新的物理卷。\n2. 扩展文件系统：根据使用的文件系统类型，使用相应的命令扩展文件系统的大小。例如，对于XFS文件系统，可以使用xfs_growfs命令。对于ext3或ext4文件系统，可以使用resize2fs命令。\n3. 挂载逻辑卷：如果需要，使用mount命令重新挂载逻辑卷。"
+        },
+        {
+          "type": "heading",
+          "text": "ssd的优势"
+        },
+        {
+          "type": "text",
+          "text": "机械hdd  固态ssd"
+        },
+        {
+          "type": "text",
+          "text": "ssd采用电子储存介质进行数据库储存和读取的一种技术，突破了传统机械硬盘的性能瓶颈，拥有极高的储存性能，被认为是储存技术发展的未来新星"
+        },
+        {
+          "type": "text",
+          "text": "ssd不需要机械结构，完全的半导体化，不存在数据查找时间，延迟时间和磁盘寻道时间，数据存取速度快"
+        },
+        {
+          "type": "text",
+          "text": "ssd全部采用闪存芯片，经久耐用，抗震抗摔，即使发生与硬物碰撞，数据丢失的可能性也能够降到最小"
+        },
+        {
+          "type": "text",
+          "text": "得益于无机械部件及闪存芯片，ssd没有任何噪音，功耗低"
+        },
+        {
+          "type": "text",
+          "text": "质量轻，比常规1.8英寸硬盘重量轻20-30克，使得便携设备打在多块ssd成为可能，同时因其完全半导化 无结构限制，可根据实际情况设计成不同接口"
+        }
+      ]
+    },
+    {
+      "slug": "space",
+      "title": "磁盘更换与空间异常",
+      "summary": "文件删除后空间未释放、du 统计差异与换盘流程",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "更换磁盘的流程"
+        },
+        {
+          "type": "text",
+          "text": "1.  确保备份数据：在更换硬盘之前，务必备份硬盘中的重要数据，以免丢失。\n2.  关机并拔掉电源：在更换硬盘之前，首先需要关机并拔掉电源线，确保安全操作。\n3.  打开机箱：打开计算机机箱，找到原来的硬盘位置。\n4.  拆下原硬盘：拆下原来的硬盘，通常需要拔掉数据线和电源线，然后取出硬盘。\n5.  安装新硬盘：将新硬盘插入硬盘插槽，连接数据线和电源线。\n6.  关上机箱：将机箱盖关上，插上电源线。\n7.  启动计算机：启动计算机，进入BIOS设置，确保新硬盘被识别。\n8.  安装操作系统：如果新硬盘是空的，需要安装操作系统和相关软件。\n9.  恢复数据：将备份的数据恢复到新硬盘中。\n10.  测试硬盘：最后，进行硬盘的测试，确保硬盘正常工作。"
+        },
+        {
+          "type": "text",
+          "text": "以上就是更换硬盘的简单步骤，如果不确定如何操作，建议寻求专业人员的帮助。"
+        },
+        {
+          "type": "heading",
+          "text": "rm删除文件后空间没有释放，原因和解决方法简述"
+        },
+        {
+          "type": "text",
+          "text": "当使用`rm`命令删除文件时，文件系统会将文件标记为可重用，但并不会立即释放磁盘空间。这是因为文件系统仅删除了文件的索引，而未真正擦除文件内容，导致磁盘空间仍被占用。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法："
+        },
+        {
+          "type": "text",
+          "text": "1. 使用`sync`命令强制将缓冲区数据写入磁盘。\n2. 使用`fstrim`命令（需要支持TRIM的文件系统）来释放未使用的块。\n3. 重新挂载文件系统或重启系统以清除文件系统缓存。\n4. 使用`lsof`命令查找仍在使用已删除文件的进程，并重启这些进程。\n5. 最后，可以考虑使用`shred`命令来覆盖已删除文件的内容，以确保数据被完全擦除。"
+        },
+        {
+          "type": "heading",
+          "text": "du统计发现两边的目录大小不一致怎么排查"
+        },
+        {
+          "type": "text",
+          "text": "如果使用`du`命令统计两个目录的大小发现不一致，可以通过以下步骤进行排查："
+        },
+        {
+          "type": "text",
+          "text": "1.  重新运行du命令：首先，重新运行`du`命令，确保两次运行的命令参数和选项相同，以便进行正确的比较。\n2.  查看子目录大小：使用`du`命令逐个查看两个目录下的子目录大小，以确定具体哪些子目录导致大小不一致。"
+        },
+        {
+          "type": "code",
+          "text": "du -h /path/to/directory1/*\ndu -h /path/to/directory2/*"
+        },
+        {
+          "type": "text",
+          "text": "3. 比较文件列表：使用`ls`命令列出两个目录的文件列表，并比较文件是否一致。"
+        },
+        {
+          "type": "code",
+          "text": "ls -l /path/to/directory1\nls -l /path/to/directory2"
+        },
+        {
+          "type": "text",
+          "text": "4.  检查隐藏文件和软链接：确保检查目录中的隐藏文件和软链接，它们可能导致大小不一致。\n5.  检查文件权限和属性：检查文件的权限、属性和所有者是否一致，这些因素也可能导致大小不一致。"
+        },
+        {
+          "type": "text",
+          "text": "通过以上步骤逐一排查，可以帮助找出导致两个目录大小不一致的具体原因。"
+        }
+      ]
+    },
+    {
+      "slug": "shell",
+      "title": "Shell 脚本",
+      "summary": "条件判断、变量、循环、文本处理与备份示例",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "#数字\t\t\t\t\t\t\t\t\t\t\t\t\t#字符串\n-eq(equal) 等于\t\t\t\t\t\t\t\t                ==\n-ne(not equal) 不等于\t\t\t\t\t\t\t\t          !=\n-ge(Greater than or equal to) 大于等于 \t\t\t\t         >=\n-le(Less than or equal to) 小于等于 \t\t\t\t                  <=\n-gt(greater than) 大于\t\t\t\t\t\t\t                  >\n-lt(less than) 小于 \t\t\t\t\t\t\t\t                  <\n#文件\ntest\n-f 存在且是正规文件\n-d 存在且是目录\n-h 存在且是符号链接\n-b 块设备\n-c 字符设备\n-e 文件或者目录存在\nshell脚本规范\n脚本开头\n#!/usr/bin/env bash ---shebang 蛇棒, 解释器, 翻译"
+        },
+        {
+          "type": "text",
+          "text": "1. sh 脚本.sh\n2. bash 脚本.sh\n3. ./脚本.sh\n4. . 脚本.sh\n5. source 脚本.sh\necho \"当前时间：$time\"\necho \"用户标识：`head -1 /etc/passwd |awk -F ':' '{print $3}'``\" echo \"CPU 情况：`uptime |awk '{print $ (NF-2), $(NF-1),$(NF)}'`\" echo \"内存使用：总数/剩余`free -h |awk 'NR2{print $2,$3}'`\" echo \"磁盘情况: /`df -h |grep /dev/mapper/centos-root |awk '{print $(NF-1)}'`\" echo \"主 机 ip:`ip a |grep ens33 |awk 'NR2{print$2}' |awk -F \"/\" '{print$1}'`\"\nexpr  用来计算两个变量  列如：expr   变量二 + 变量二\n&&：逻辑与，前面执行成功，后面才执行。前面命令执行失败，后面命令也不执行\n||：逻辑或，前面执行失败，后面执行，前面命令执行成功，后面不执行。\nif判断分支：----------------------------------------------------\nif [判断条件]---代码返回0表示真，非0为假\nif [ list1 ];then   list1:你的测试条件，你要测试什么，对什么内容做判断\nlist2\nelif [ list3 ];then    ------> 接着在怎么做。（多条件判断）\nlist4\nelse           ---------------> 如果前面的命令没有执行成功那就执行else下面的命令。\nlist5\nfi\nfor循环语句------------------------------------------------------------------------------\nfor i in $(定义取值范围)         #for是关键字 i是变量名 in是关键字\ndo                  #循环体的开始\n循环体\ndone                #循环体的结束\nwhile循环语句---------------------------------------------------------------------------\nwhile read   变量名  #while关键字，条件和if的条件一样，#while循环当条件为真的时候循环同时会一直循环，也就所说的死循环，为假时不循环\ndo\n循环体\ndone\n循环控制四个命令：break是立马跳出循环并退出脚本;continue是跳出当前条件循环，继续下一轮条件循环;exit是直接退出整个脚本执行脚本方式，位置参数可以用shift命令左移。\nwhile read line   #读文件中的每一行信息\n传参形式：----------------------------------------------------------------------------\naa(){\nif [ $? -eq \"0\" ];then\n$1\nelse\n$2\nfi\n}"
+        },
+        {
+          "type": "code",
+          "text": "yum -y install httpd &> /dev/null"
+        },
+        {
+          "type": "text",
+          "text": "aa  \"echo 下载成功\"  \"echo 下载失败\"\n自己做的shell语句作业！！！！！！"
+        },
+        {
+          "type": "text",
+          "text": "批量传输文件时优先使用受控的密钥认证，避免把密码写入脚本。\nmima=<请从本地安全配置读取>\n#周备份\nbf(){\nif [ $(date +%u) -eq \"1\"  ] ;then  #看周几在进行完备和增备\nmv $dizhi*  $ beifen   #先移走目录里面的文件\ninnobackupex -uroot -p\" $mima\" --incremental $ dizhi  #再做完整备份\necho \"周一完整备份成功！！\"\nelse\n#依照最新时间的备份来做增量备份\ninnobackupex -uroot -p\" $mima\" --incremental $ dizhi --incremental-basedir= $dizhi`ls -t $dizhi | head -1`\necho \"增量备份成功！！\"\nfi\n}\n#判断目录里面有没有文件，进行完备于增备\nif  [ $ xinxi -eq 0 ]\nthen\ninnobackupex -uroot -p\" $mima\" --incremental $dizhi   #完整备份\necho \"已完成完整备份\"\nelse\nbf  #开始调用周备份\nfi"
+        },
+        {
+          "type": "text",
+          "text": "Expect----------------------------------------------------------------------------------"
+        },
+        {
+          "type": "code",
+          "text": "1)定义expect脚本执行的shell\n#!/usr/bin/expect\n2)spawn\nspawn是执行expect之后后执行的内部命令开启一个会话\n3)expect ---相当于捕捉\n功能:判断输出结果是否包含某项字符串(相当于捕捉命令的返回的提示)。没有捕捉到则会断开，否则等待一段时间后返回，等待通过timeout设置\n4)send（\\r）\n相当于回车\n5)interact\n执行完后保持交互状态，需要等待手动退出交互状态，如果不加这一项，交互完成会自动退出\n6)exp_continue\n继续执行接下来的操作\n7）timeout\n返回设置超时时间(秒)\nsed基本用法-----------------------------------------------------------------------\nsed -r   '匹配内容'   文  件位置\nsed -r 's/旧名称/新名称/g'   文件位置       #搜每一行，找到所有旧字符，进行全局替换\nsed -r 's/旧名称/新名称/gi'  文件位置      #搜每一行，找所有旧字符，进行全局替换忽略大小写\nsed -r 's/旧名称/新名称/gi'  -e  's/旧名称/新名称/gi'   文件位置   #多选换旧字符\nsed -r '/^root/d' passwd           #匹配到root开头的行，删除此行\nsed -r '2,$d' passwd            #删除第2行到最后一行\nsed -r '/root/d' passwd           #含有root的行都删除\nsed -r '/bash/,3d' passwd         #匹配到bash行，从此行到文件的第3行删除\nsed -r '2i\\222222' passwd            #在第2行插入\nsed -r  -i.bak 's/旧名称/新名称/g' 文件位置  #用i参数在后面加上.bak就会生一个备份的文件\nsed -r '2,5s/^/#/' passwd              #给文件行添加注释\nsed -r 's/^/#/' passwd                      #给所有行添加注释"
+        }
+      ]
+    }
+  ]
+}

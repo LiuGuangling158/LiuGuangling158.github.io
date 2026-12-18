@@ -1,0 +1,1257 @@
+{
+  "group": "容器与交付",
+  "description": "镜像、编排和自动化部署",
+  "docs": [
+    {
+      "slug": "docker",
+      "title": "Docker 容器与镜像",
+      "summary": "容器生命周期、迁移、仓库与常用命令",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "简述k8s和docker以及常用命令"
+        },
+        {
+          "type": "text",
+          "text": "Kubernetes（K8s）是一个开源的容器编排平台，用于自动化部署、扩展和管理容器化应用程序。Docker是一种轻量级的容器技术，用于打包、交付和运行应用程序。"
+        },
+        {
+          "type": "text",
+          "text": "常用Docker命令："
+        },
+        {
+          "type": "text",
+          "text": "+ `docker run`：运行容器。\n+ `docker build`：构建镜像。\n+ `docker ps`：查看运行中的容器。\n+ `docker images`：查看镜像列表。\n+ `docker exec`：在运行中的容器中执行命令。"
+        },
+        {
+          "type": "text",
+          "text": "常用Kubernetes命令："
+        },
+        {
+          "type": "text",
+          "text": "+ `kubectl create`：创建资源。\n+ `kubectl apply`：应用配置更改。\n+ `kubectl get`：获取资源列表。\n+ `kubectl describe`：描述资源详细信息。\n+ `kubectl delete`：删除资源。更换硬盘的步骤如下："
+        },
+        {
+          "type": "heading",
+          "text": "docker-ce"
+        },
+        {
+          "type": "text",
+          "text": "容器其实是一种沙盒技术。沙盒就是能够像一个集装箱一样，把你的应用\"装\"起来的技术。这样，应用与应用之间，就因为有了边界而不至于相互干扰（隔离性）；而被装进集装箱的应用，也可以被方便地搬来搬去。"
+        },
+        {
+          "type": "heading",
+          "text": "基础命令"
+        },
+        {
+          "type": "code",
+          "text": "docker info  查看docker运行状态\ndocker images   查看镜像\ndocker ps  查看容器（正在运行的容器）\ndocker ps -a  查看所有容器      -qa 查看ID\ndocker inspect  查看容器的详细信息（包括镜像、、、）     查看镜像详情：inspect\ndocker images -q  只查看所有镜像的id:\ndocker pull   拉镜像！！！！  跟镜像名字或者ID\ndocker rmi   删除镜像   rm删容器      rm -f强制\ndocker search centos 搜索基于 centos 操作系统的镜像\n# docker stop  name\n# docker kill  name      --强制终止容器\n重启容器： docker restart name\n让容器运行在后台：\n# docker run -dit 镜像ID /bin/bash    -d 后台运行必须要加-it\ndocker stats   查容器占用的资源   cpu  mem\n# docker kill $(docker ps  -q)   杀死所有running状态的容器\n# docker stop `docker ps  -q` 杀死所有running状态的容器\ndocker inspect 查看容器的详细信息（包括镜像、、、）\ndocker stats  查看容器的cpu和内存情况\ndocker history ID/name  查看镜像的制作过程\n\ndocker exec -it ce02568 /bin/bash     挂起\nctrl+p+q  #退出\n\n docker rename mytest testmy   修改容器名称\n docker logs -f nginx1    查日志\n docker export -o centos7-1.tar 96e2b726   打包容器 docker export 容器名称 > 镜像.tar\n\n docker import centos7-1.tar centos7-1:v1  导入容器\n\n docker run -it --name c6.1 centos7-1:v1 /bin/bash       运行   d 后台运行\n docker history   ID/name   查看镜像制作过程\n\n docker build -t jenkins:v1 .  --tag, -t，镜像的名字及tag，通常name:tag或者name格式；可以在一次构建中为一个镜像设置多个tag\n # docker run -itd --name nginx1 -p 8082:80 nginx:1.23.4    映射\n\n docker create   创建不启动\n docker run -it --restart=always  daocloud.io/library/centos:7 /bin/bash   #最常用        退出时重启 交互式模式运行一个CentOS 7容器\n docker run -it --name 名字  daocloud.io/centos:6 /bin/bash   #名字自定义   起一个容器\n-i：标准输入输出\n-t：分配一个终端或控制台\n--restart=always：容器随docker engine自启动，因为在重启docker的时候默认容器都会被关闭\n也适用于create选项\n-d\t后台运行容器，并返回容器ID\n\ndocker怎么将本机文件复制到docker容器中？\ndocker cp  本地文件路径  容器:路径\ndocker cp  容器:文件路径   本地路径    复制目录需要加-a\n\ndocker export -o 包名.tar  容器名字；         打包成tar包；\ndocker import centos7-1.tar centos7-1:v1 ，  进行导入；\n\ndocker save -o 打包后的名字.tar     镜像名or ID       打包镜像         docker load < nginx.tar   导入镜像\necho  1 zb/proc/sys/net/ipv4/ip_forward           加1   临时生效    sysctl -p永久生效\n\n不进入容器执行 docker exec  -it  容器id touch /testfile\ndocker logs -f  XX   查制定容器ID 的日志\n创建容器但不启动 docker create"
+        },
+        {
+          "type": "heading",
+          "text": "docker的优点"
+        },
+        {
+          "type": "text",
+          "text": "提高服务器资源利用率、快速搭建新技术环境，不用学习复杂的部署环境、完美构建微服务部署环境、一次构建多次部署、快速部署、迁移、回滚、不依赖底层环境"
+        },
+        {
+          "type": "text",
+          "text": "相对于传统虚拟机，占用资源更少、启动更快、可移植性强，一次交付多次使用"
+        },
+        {
+          "type": "text",
+          "text": "docker其他便利性就不说了，有一个非常实用的，就是中毒了，比如挖矿、勒索病毒，只要没给docker容器足够的权限，这些病毒就只能跑在容器里面，不会感染宿主机，清理病毒就很方便了，删掉重开即可。"
+        },
+        {
+          "type": "heading",
+          "text": "docker为什么占用的资源少？"
+        },
+        {
+          "type": "text",
+          "text": "首先docker 容器是轻量级的，它利用操作系统层的虚拟化技术，不需要运行完整的操作系统，从而大大减少了内存和磁盘空间的占用；其次，docker使用的是宿主机的内核，从而节省了内存和磁盘空间；最重要的是docker本质上就是一个进程；"
+        },
+        {
+          "type": "heading",
+          "text": "6.docker中kill和stop的区别："
+        },
+        {
+          "type": "text",
+          "text": "docker的停止命令有两个:docker stop 容器名字/容器ID  和docker kill 容器名字/容器ID；"
+        },
+        {
+          "type": "text",
+          "text": "使用kill的话是直接把主进程杀死掉（容器本身就是一个进程），也算是强制杀死；强制杀死主进程的话可能会造成子进程无法自然停止，可能会造成内存无法释放，或者释放不完全；"
+        },
+        {
+          "type": "text",
+          "text": "stop的过程是先将子进程停止掉，然后再停止主进程，这样会让子进程自然停止并且可以正常释放内存；"
+        },
+        {
+          "type": "text",
+          "text": "通常情况下我们都使用stop；"
+        },
+        {
+          "type": "heading",
+          "text": "7.docker容器怎么迁移？镜像怎么迁移？"
+        },
+        {
+          "type": "text",
+          "text": "我们可以将正在运行的容器打成tar包，打成tar包的命令有两个：docker export -o 包名.tar  容器名字；"
+        },
+        {
+          "type": "text",
+          "text": "第二个是docker export 容器名字/ID  > 包名.tar   然后将这个tar包传送到另一台机器，然后使用docker import tar包   镜像名字:版本；"
+        },
+        {
+          "type": "text",
+          "text": "镜像迁移的话是可以迁移到镜像仓库中也可以打成tar包迁移，"
+        },
+        {
+          "type": "text",
+          "text": "1.迁移到镜像仓库：例如阿里云，我们可以先登录到阿里云仓库，使用的是docker login的命令，然后将本地需要迁移的镜像打标签：docker tag 的命令，然后往镜像仓库推送：docker push 这些具体的步骤阿里云有具体的步骤；"
+        },
+        {
+          "type": "text",
+          "text": "2.打成tar包的方式迁移的话是，使用docker save -o tar包名字 镜像名:版本 进行打包，使用docker load < tar包名字，进行导入；"
+        },
+        {
+          "type": "heading",
+          "text": "docker怎么将镜像推送到远程仓库中？"
+        },
+        {
+          "type": "text",
+          "text": "首先需要登录到仓库，比如阿里云的，首先登录:docker   login ;然后是将这个要上传的镜像打标签：docker tag；"
+        },
+        {
+          "type": "text",
+          "text": "然后是开始推送：docker push ，详细步骤以及参数阿里云上都有；如果是将本地容器做成镜像上传到镜像仓库的话，我们可是先提交一下，docker commit；"
+        },
+        {
+          "type": "heading",
+          "text": "docker的缺点"
+        },
+        {
+          "type": "text",
+          "text": "单纯用docker的话，网络是个问题，容器之间不能通信，排查问题比较麻烦"
+        },
+        {
+          "type": "heading",
+          "text": "docker的网络模式"
+        },
+        {
+          "type": "text",
+          "text": "host：主机网络。docker容器和主机共用一个ip地址。"
+        },
+        {
+          "type": "text",
+          "text": "none：无指定网络。启动容器时，可以通过--network=none,docker容器不会分配局域网ip"
+        },
+        {
+          "type": "text",
+          "text": "container：指定新创建的容器和已经存在的一个容器共享一个Network Namespace，而不是和宿主机共享。"
+        },
+        {
+          "type": "text",
+          "text": "bridge：网络桥接  默认模式。默认情况下启动、创建容器都是用该模式，所以每次docker容器重启时会按照顺序获取对应ip地址。"
+        },
+        {
+          "type": "heading",
+          "text": "docker资源隔离"
+        },
+        {
+          "type": "text",
+          "text": "在使用 docker 运行容器时，一台主机上可能会运行几百个容器，这些容器虽然互相隔离，但是底层却使用着相同的 CPU、内存和磁盘资源。如果不对容器使用的资源进行限制，那么容器之间会互相影响，小的来说会导致容器资源使用不公平；大的来说，可能会导致主机和集群资源耗尽，服务完全不可用。"
+        },
+        {
+          "type": "code",
+          "text": "docker run --rm -it   progrium/stress --cpu 4"
+        },
+        {
+          "type": "text",
+          "text": "docker挂载点"
+        },
+        {
+          "type": "heading",
+          "text": "dockerfile"
+        },
+        {
+          "type": "text",
+          "text": "FROM 指定基础镜像"
+        },
+        {
+          "type": "text",
+          "text": "LABEL 为镜像指定标签"
+        },
+        {
+          "type": "text",
+          "text": "RUN 运行命令"
+        },
+        {
+          "type": "text",
+          "text": "ENV 设定环境变量"
+        },
+        {
+          "type": "text",
+          "text": "ADD 添加文件到容器： 压缩包 自动帮你解压"
+        },
+        {
+          "type": "text",
+          "text": "COPY 文件拷贝"
+        },
+        {
+          "type": "text",
+          "text": "WORKDIR 指定工作目录"
+        },
+        {
+          "type": "text",
+          "text": "EXPOSE 暴露端口"
+        },
+        {
+          "type": "text",
+          "text": "CMD 指定要运行的命令"
+        },
+        {
+          "type": "text",
+          "text": "通过dockerfile构建镜像的时候尽量把命令写到一行，因为dockerfile创建镜像是一层一层创建的，如果命令行太多，会导致镜像比较大，写在一行的话，能够减小镜像的大小"
+        },
+        {
+          "type": "text",
+          "text": "运行Dockerfile构建镜像，可以使用以下命令："
+        },
+        {
+          "type": "code",
+          "text": "docker build -t  <image_name> <path_to_dockerfile>"
+        },
+        {
+          "type": "heading",
+          "text": "cmd和entrypoint区别"
+        },
+        {
+          "type": "text",
+          "text": "1. CMD指令为启动的容器指定默认要运行的程序，程序运行结束，容器也就结束。\n2. CMD 指令指定的程序可被 docker run 命令行参数中指定要运行的程序所覆盖。\n3. 类似于 RUN 指令，用于运行程序，但二者运行的时间点不同:CMD 在docker run 时运行，RUN 是在 docker build时运行。"
+        },
+        {
+          "type": "text",
+          "text": "注意：如果 Dockerfile 中如果存在多个 CMD 指令，仅最后一个生效。"
+        },
+        {
+          "type": "heading",
+          "text": "ENTRYPOINT"
+        },
+        {
+          "type": "text",
+          "text": "1. 类似于 CMD 指令，但其不会被 docker run 的命令行参数指定的指令所覆盖，而且这些命令行参数会被当作参数送给 ENTRYPOINT 指令指定的程序。\n2. 如果运行 docker run 时使用了 --entrypoint 选项，将覆盖 ENTRYPOINT 指令指定的程序。\n3. 在执行 docker run 的时候可以指定 ENTRYPOINT 运行所需的参数。"
+        },
+        {
+          "type": "text",
+          "text": "注意：如果 Dockerfile 中如果存在多个 ENTRYPOINT 指令，仅最后一个生效。"
+        },
+        {
+          "type": "text",
+          "text": "CMD设置的指令在镜像运行时自动运行，无法追加指令，只能把指令全部覆盖"
+        },
+        {
+          "type": "text",
+          "text": "ENTRYPOINT设置的指令在镜像运行时与CMD一样，可以在新建镜像时设置的指令后追加新的指令，也可以使用 --entrypoint 覆盖指令。"
+        },
+        {
+          "type": "heading",
+          "text": "Docker和KVM虚拟机的区别是什么？"
+        },
+        {
+          "type": "text",
+          "text": "1.占用体积：docker容器的占用体积小，虚拟机的占用体积大；"
+        },
+        {
+          "type": "text",
+          "text": "2.隔离性：容器提供了基于进程的隔离，相同虚拟机上的不同的容器可能共用共同资源（CPU，内存，磁盘空间等），而虚拟机提供了资源完全的隔离；"
+        },
+        {
+          "type": "text",
+          "text": "3.启动速度：容器启动的速度是秒级的，而虚拟机的启动所需的时间比容器长；"
+        },
+        {
+          "type": "text",
+          "text": "4.使用内核情况：docker使用宿主机的内核，而虚拟机使用独立的内核；但是docker只能用在64位操作系统上；"
+        },
+        {
+          "type": "text",
+          "text": "本质的区别是，容器是基于进程的隔离；"
+        },
+        {
+          "type": "text",
+          "text": "一次构建，多次部署：我们第一次拉取镜像的时候镜像里边是没有环境内容等等，然后我们对他进行构建环境等等操作，然后构建完成后我们可以将他推送到镜像仓库里，然后后边需要用的时候直接拉取然后创建容器就可以直接使用，不需要再构建环境了；或者打成镜像包，后边使用的时候导入即可；"
+        },
+        {
+          "type": "heading",
+          "text": "Docker仓库，公开和私有的区别"
+        },
+        {
+          "type": "text",
+          "text": "公开的仓库拉取的时候不需要验证用户名和密码，但是推送的时候需要用户名和密码；"
+        },
+        {
+          "type": "text",
+          "text": "私有的仓库拉取和推送的时候都需要验证用户名和密码"
+        },
+        {
+          "type": "heading",
+          "text": "docker三大核心组件"
+        },
+        {
+          "type": "code",
+          "text": "docker registeries  docker 仓库\ndocker images       docker 镜像\ndocker containers  docker 容器"
+        },
+        {
+          "type": "text",
+          "text": "关系："
+        },
+        {
+          "type": "text",
+          "text": "+ 仓库中存储着各种不同的镜像，用户可以从仓库中拉取镜像到本地使用。\n+ 镜像是容器的模板，通过镜像可以创建多个相同的容器实例。\n+ 容器是镜像的运行实例，每个容器都是基于一个镜像创建的，可以运行在 Docker 容器引擎中。"
+        },
+        {
+          "type": "heading",
+          "text": "docker三大组成要素："
+        },
+        {
+          "type": "text",
+          "text": "命名空间：命名空间保证了容器之间彼此互不影响。容器隔离，pid用于隔离进程ID、net、mnt、user、hostname"
+        },
+        {
+          "type": "text",
+          "text": "资源限制：cgroups 资源（内存、cpu）"
+        },
+        {
+          "type": "text",
+          "text": "文件系统：overlay2"
+        },
+        {
+          "type": "heading",
+          "text": "Docker容器的主要作用包括："
+        },
+        {
+          "type": "text",
+          "text": "1提供一致性环境：Docker通过将应用程序及其依赖项打包成容器，确保应用程序在不同的环境中运行时保持一致性。\n2简化应用部署：通过打包容器映像，可以轻松地在不同的机器上部署应用程序，从而简化了部署过程。\n3提高资源利用率：Docker允许在同一台物理机器上运行多个容器，从而提高了资源利用率。\n4提供隔离和安全性：每个Docker容器都运行在独立的命名空间中，增强了应用程序之间的隔离和安全性。\n5管理和扩展应用程序：Docker容器可以用于管理和扩展应用程序，使开发人员能够更有效地管理应用程序的生命周期。"
+        }
+      ]
+    },
+    {
+      "slug": "compose",
+      "title": "Docker Compose",
+      "summary": "单机多容器应用编排",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "1、了解docker-compose吗"
+        },
+        {
+          "type": "text",
+          "text": "docker-compose也是一种编排工具，说一下比较常用的服务配置"
+        },
+        {
+          "type": "text",
+          "text": "services：定义一个容器"
+        },
+        {
+          "type": "text",
+          "text": "build：构建定义的容器，可以指定包含构建上下文的路径，或者作为一个对象，带对象具有上下文路径和指定的Dockerfile文件"
+        },
+        {
+          "type": "text",
+          "text": "image：指定启动容器的镜像，可以是镜像仓库/标签或者镜像id。如果镜像不存在compose将尝试从官方镜像仓库将其pull下来，如果同时指定了build，这种情况下，他将使用指定的build选项构建他，并使用image指定的名字来对其进行标记"
+        },
+        {
+          "type": "text",
+          "text": "container_name：定义容器的名字"
+        },
+        {
+          "type": "text",
+          "text": "volumes：卷挂载路径，可以在宿主机上挂载相对路径或者绝对路径，相对路径应始终以.或者..开始。通过顶级volumes定义一个挂载卷，并在每一个服务的卷列表引用他，会替换早期的compose中的volumes_from"
+        },
+        {
+          "type": "text",
+          "text": "command：定义了容器运行之后执行的命令"
+        },
+        {
+          "type": "text",
+          "text": "links：连接到另一个服务中的容器，需要指定服务名称和链接别名。或只指定服务名称。external_links：链接到docker-compose.yaml外部的容器"
+        },
+        {
+          "type": "text",
+          "text": "expose：暴露端口，但不映射到宿主机，只被连接的服务访问"
+        },
+        {
+          "type": "text",
+          "text": "ports：暴露端口信息，映射到宿主机"
+        },
+        {
+          "type": "text",
+          "text": "restart：容器的重启策略，默认为no（容器是否随着docker服务的启动而自启，aways总是，on-failure，出现错误重启容器）"
+        },
+        {
+          "type": "text",
+          "text": "environment：添加环境变量。注意：只给定名称的变量会自动获取他在compose主机上的值"
+        }
+      ]
+    },
+    {
+      "slug": "kubernetes",
+      "title": "Kubernetes",
+      "summary": "集群组件、工作负载、Service、配置与存储",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "容器编排是什么？"
+        },
+        {
+          "type": "text",
+          "text": "●\"编排\"就是对 Docker 容器的一系列定义、配置和创建动作的管理"
+        },
+        {
+          "type": "text",
+          "text": "●Borg是谷歌内部使用的大规模集群管理系统，基于容器技术，目的是实现资源管理的自动化，以及跨多个数据中心的资源利用率的最大化"
+        },
+        {
+          "type": "heading",
+          "text": "编排工具有哪些？"
+        },
+        {
+          "type": "text",
+          "text": "(1)kubernetes：可以跨主机，可以做集\n(2)群管理；\n(3)docker-compose：单机，不可以跨主机\n(4)swarm：可以跨主机，这个是和docker-compose结合使用的"
+        },
+        {
+          "type": "text",
+          "text": "(1)paas：平台即服务；相当于阿里云等购买现成的服务；减少开发量和维护成本\n(2)iaas：基础设置即服务；相当于一个租赁平台器、存储，类似于公有云；\n(3)saas：软件即服务；现成的系统，例如：人脸识别等\n(4)caas：通讯即服务；相当于是以上三种的一个延申"
+        },
+        {
+          "type": "heading",
+          "text": "kubernetes的核心概念"
+        },
+        {
+          "type": "text",
+          "text": "(1)master：负责资源调度，控制副本，提供统一访问集群入口，是核心节点也是管理节点\n(2)node：宿主机，负责起pod\n(3)nodeip：宿主机ip\n(4)pod：负责起容器，放容器，可以包含多个容器；k8s管理的最小运行单位pod\n(5)pause容器：负责pod中，容器间的通讯的；这个是个会自动拉起的容器。会自动创建，不需要手动创建\n(6)pod IP：虚拟二层网络，不能用于外部通讯，只用于pod之间的通讯\n(7)pod volume：存储卷；数据卷；作用：容器之间数据共享的\n(8)Event：相当于日志，一个时间的记录；用来排错的\n(9)Endpoint：（pod ip + 容器port）；作用：用来访问的\n(10)ReplicaSet：作用：用来设置副本数量的\n(11)Deployment：作用：用来管理ReplicaSet的；使用最频繁的\n(12)RC=Replication Controller：作用：用来管理pod副本的；一个执行者\n(13)Service：作用：暴漏端口的，它有暴漏内部服务的端口到外网的能力\n(14)Cluster IP：集群IP--不能对外通讯，只能内部通讯；无法被ping通\n(15)Lable标签与selectors--选择器\n注意：Node、Pod、Replication Controller和Service等都可以看作是一种“资源对象”，几乎所有的资源对象都可以通过Kubernetes提供的kubectl工具执行增删改查等操作，并将其保存在etcd中持久化存储"
+        },
+        {
+          "type": "heading",
+          "text": "kubernetes架构和组件"
+        },
+        {
+          "type": "text",
+          "text": "(1)master节点包含以下组件：\n●api server：处理所有请求的\n●scheduler：用来资源调度的；例如：控制具体在哪一台node上创建pod\n●Kubernetes Controller----例如：Replication Controller：管理控制pod数量的\n(2)Node节点包含以下组件：\n●kubelet：具体的执行者，在node上创建pod的\n●kube-proxy：负责流量或请求转发的；负责网络通信的\n●Docker Engine：负责本机的容器创建和管理工作\n(3)其余组件：\n●kubectl：通过命令行方式，创建请求\n●web ui：\n●etcd：数据库；请求存储到数据库；存储请求的数据；etcd数据库，可以部署到master上，也可以独立部署，分布式键值存储系统"
+        },
+        {
+          "type": "heading",
+          "text": "集群部署"
+        },
+        {
+          "type": "text",
+          "text": "部署方式有以下几种：\n(1)minikube：单点的部署方式，基本不用\n(2)kubeadm（最常用的：一个工具，提供kubeadm init和kubeadm join ，用于快速部署kubernetes'集群\n(3)直接使用epel-release yum源，缺点就是版本较低1.5\n(4)二进制包：很麻烦，基本不用"
+        },
+        {
+          "type": "heading",
+          "text": "kubeadm方式部署集群：有官方文档"
+        },
+        {
+          "type": "text",
+          "text": "●三台机器--主：2核4G；从：2核2G以上；磁盘不少于20G\n●在docker基础上\n●域名解析\n●ntpdate：时间同步\n●关闭swap 分区：临时修改：swap -a；永久修改：/etc/fstab---注释掉swap分区即可\n●安装kubeadm包，加载ipvs相关内核模块 ，sysctl --sysytem使配置生效，查看是否加载成功：lsmod | grep ip_vs\n●配置启动kublete集群\n●配置kubelet使用pause镜像，配置环境变量，配置kubelet的groups\n●启动kubelet\n●配置master，初始化，生成证书\n●配置使用网络插件：calico.yaml\n●node节点加入集群：kubeadm join ip:端口 --token\n●查看一下\n集群部署Dashboard页面：用页面访问的\n●上传镜像\n●查看集群端口\n●创建访问账号：用yaml文件创建ServicAccount账号\n●获取访问令牌（令牌的方式登录）\n●浏览器访问：很长很长的命令"
+        },
+        {
+          "type": "heading",
+          "text": "集群常用命令"
+        },
+        {
+          "type": "text",
+          "text": "(1)kubectl get pod -n 命名空间 # 查看对应资源：状态\n(2)kubectl get pod -A\t#查看所有名称空间内的pod\n(3)kubectl get nodes\t#查看node节点信息状态\n(4)kubectl get svc\t\t#查看service对象\n(5)kubectl describe pod -n\t# 查看对应资源：时间信息\n(6)kubectl logs -f \t\t\t#查看pod资源日志\n(7)kubectl apply -f \t\t#创建资源清单\n(8)kubectl delete -f\t\t#删除资源\n(9)kubectl edit service 资源名\t# 修改资源：根据反射出来的etcd的配置内容，生产中不允许此操作。且命令禁止\n(10)kubectl cluster-info\t\t#查看集群节点的信息\n(11)kubectl -s http：//api-server:6443 get componentstatuses\t\t#查看各组件的信息\n(12)kubectl explain pod \t\t#查看各资源对象对应的api版本"
+        },
+        {
+          "type": "heading",
+          "text": "YAML语法："
+        },
+        {
+          "type": "text",
+          "text": "(1)大小写敏感\n(2)使用缩进表示层级关系\n(3)缩进不允许使用tab键，只允许空格\n(4)缩进的空格数量不重要，只要相同层级的元素左对齐即可\n(5)‘#’ 表示注释\n(6)书写yaml切记: 后面要加一个空格\n(7)如果需要将多段yaml配置放在一个文件中，中间要使用---分隔"
+        },
+        {
+          "type": "heading",
+          "text": "YAML文件支持以下几种数据类型："
+        },
+        {
+          "type": "text",
+          "text": "纯量：单个的，不可再分的值\n对象：键值对的集合，又称为映射/哈希/字典\n数组：一组按次序排列的值，又称为序列/列表"
+        },
+        {
+          "type": "heading",
+          "text": "创建资源清单："
+        },
+        {
+          "type": "code",
+          "text": "kubectl create -f yaml文件名称\nkubectl apply -f yaml文件名称"
+        },
+        {
+          "type": "text",
+          "text": "注意：apply和create的区别：\ncreate创建的应用，如果需要修改yaml文件，必须先指定yaml文件删除，再创建新的pod\napply创建的应用，可以直接修改yaml文件，继续apply创建，不用先删掉，重新加载一边后内容会自动更新"
+        },
+        {
+          "type": "heading",
+          "text": "yaml文件里创建pod的相关命令："
+        },
+        {
+          "type": "text",
+          "text": "(1)创建pod：kubectl apply -f pod.yml\n(2)查看pod：kubectl get pods\n(3)查看pod运行在哪台机器上：kubectl get pods -o wide\n(4)查看pod定义的详情信息：kubectl get pod pod的名字 -o yaml\n(5)查看pod 的状态：kubectl describe pod pod的名字\n(6)进入pod容器内部：kubectl exec -it website /bin/bash\n(7)删除pod的两种方式：\n(8)kubectl delete pod pod名1 pod名2 #单个或是多个删除\n(9)kubectl delete pod --all\t\t#批量删除\n(10)kubectl delete -f xxx.yaml \t\t#指定创建pod的yml文件名"
+        },
+        {
+          "type": "heading",
+          "text": "Pod的生命周期："
+        },
+        {
+          "type": "text",
+          "text": "(1)Pending ：表示pod的yaml文件已经提交给了kubernetes，API对象被创建并保存在Etcd当中。但也有可能是容器因调度不成功等原因，创建失败\n(2)Runing ：此状态表示Pod已经调度成功，跟一个具体的节点绑定。它包含的容器都已经创建成功，并且至少有一个正在运行中\n(3)Failed ：此状态表示Pod里至少有一个容器以不正常的状态退出\n(4)Unknown：这是一个异常状态（未知状态）\n使用YAML配置文件用于定义k8s的定义的好处：\n(1)便捷性：不必添加大量的参数到命令行中执行命令\n(2)可维护性：YAML 文件可以通过源头控制，跟踪每次操作\n(3)灵活性：YAML可以创建比命令行更急复杂的结构\n在k8s中，只需要知道两种结构类型：\n(1)Lists ：列表，就是数组\n(2)Maps：字典；即一个Key:Value的键值对信息"
+        },
+        {
+          "type": "heading",
+          "text": "创建Pod的三种方式"
+        },
+        {
+          "type": "text",
+          "text": "(1)绑定Node的名称：nodeName: kub-k8s-node2\na.#指定node节点的名称创建，要和containers保持同样的缩进\n(2)绑定lable标签：nodeSelector: #指定标签，标签是唯一的\n(3)绑定主机别名：HostAliases"
+        },
+        {
+          "type": "heading",
+          "text": "容器属性："
+        },
+        {
+          "type": "text",
+          "text": "(1)Containers：这个字段属于 Pod 对容器的定义。\n(2)ImagePullPolicy 字段：定义镜像的拉取策略。默认值： Always:表示每次创建 Pod 都重新拉取一次镜像。Never:表示Pod永远不会主动拉取这个镜像IfNotPresent:表示只在宿主机上不存在这个镜像时才拉取。\n(3)Lifecycle 字段：定义 Container Lifecycle Hooks。作用是在容器状态发生变化时触发一系列\"钩子\"。"
+        },
+        {
+          "type": "heading",
+          "text": "投射数据卷Projected Volume：pv"
+        },
+        {
+          "type": "heading",
+          "text": "12-1、k8s支持的pv的四种方式："
+        },
+        {
+          "type": "text",
+          "text": "(1)Secret\t\t\t\t# 常用：定义一次可以多次使用；用来保存敏感私密数据：如密码\n(2)ConfigMap\t\t\t# 放配置文件的\n(3)Downward API\n(4)ServiceAccountToken"
+        },
+        {
+          "type": "heading",
+          "text": "12-2、Pod使用Secrets的方式："
+        },
+        {
+          "type": "text",
+          "text": "(1)内建Secrets：\n由ServiceAccount创建的API证书附加的秘钥k8s自动生成的用来访问apiserver的Secret，所有Pod会默认使用这个Secret与apiserver通信\n(2)创建自己的Secret：\n方式1：使用kubectl create secret命令；\n方式2：yaml文件创建Secret"
+        },
+        {
+          "type": "heading",
+          "text": "Secrets的相关命令："
+        },
+        {
+          "type": "text",
+          "text": "(1)创建secret："
+        },
+        {
+          "type": "code",
+          "text": "kubectl create secret generic db-user-pass --from-file=./username.txt"
+        },
+        {
+          "type": "text",
+          "text": "(2)查看创建结果："
+        },
+        {
+          "type": "code",
+          "text": "kubectl get secrets"
+        },
+        {
+          "type": "text",
+          "text": "(3)查看详情信息："
+        },
+        {
+          "type": "code",
+          "text": "kubectl describe secret 。。。#describe 指令不会展示secret的实际内容，这是出于对数据的保护考虑"
+        },
+        {
+          "type": "text",
+          "text": "(4)如果想查看实际内容使用命令："
+        },
+        {
+          "type": "code",
+          "text": "kubectl get secret db-user-pass -o yaml"
+        },
+        {
+          "type": "text",
+          "text": "(5)再用 base64解码：echo '<已隐去>' | base64 --decode"
+        },
+        {
+          "type": "heading",
+          "text": "yaml方式创建Secret"
+        },
+        {
+          "type": "text",
+          "text": "(1)内容先用base64编码（不用明文形式）：\necho -n 'admin' | base64\necho '<已隐去>' | base64\n(2)编写：secret.yml\n(3)创建secret.yaml文件：kubectl apply -f secret.yml\n(4)解码：echo '<已隐去>' | base64 --decode\n使用Secret\n(1)映射secret key到指定的路径\n(2)被挂载的secret内容自动更新\n(3)以环境变量的形式使用Secret（secret更新，pod中不会自动更新）\nsecret可以作为数据卷挂载或者作为环境变量暴露给Pod中的容器使用，也可以被系统中的其他资源使用。\n创建一个Secret，多个Pod可以引用同一个Secret"
+        },
+        {
+          "type": "heading",
+          "text": "创建ConfigMap（cm）的方式："
+        },
+        {
+          "type": "text",
+          "text": "(1)直接在命令行的方式：--from-literal\n(2)通过指定文件创建\n(3)通过指定目录创建\n(4)事先写好标准的configmap的yaml文件，然后kubectl create -f 创建\n●通过命令行的方式创建："
+        },
+        {
+          "type": "code",
+          "text": "kubectl create configmap test-configmap --from-literal=user=admin"
+        },
+        {
+          "type": "text",
+          "text": "●通过指定为文件的方式创建：\n先vim server.conf---再kubectl create configmap test-config2 --from-file=server.conf\n●通过指定目录的方式创建：\nmkdir config---目录里touch文件---kubectl create configmap test-config3 --from-file=./config\n●通过事先写好configmap的标准yaml文件创建：\n先vim configmap.yaml---再kubectl apply -f 创建\n使用ConfigMap的方式：\n(1)通过环境变量使用：spec---env：\n(2)作为volume挂载使用：spec---containers----volumeMounts：。。；spec--volumes:。。"
+        },
+        {
+          "type": "heading",
+          "text": "RBAC（基于角色的访问控制）"
+        },
+        {
+          "type": "text",
+          "text": "对于一个文件：给不同职位的人不同的权限\n(1)RBAC常用命令：\n●生成账号："
+        },
+        {
+          "type": "code",
+          "text": "kubectl config set-credentials soso --client-certificate=soso.crt --client-key=soso.key --embed-certs=true"
+        },
+        {
+          "type": "text",
+          "text": "●设置上下文环境："
+        },
+        {
+          "type": "code",
+          "text": "kubectl config set-context soso@kubernetes --cluster=kubernetes --user=soso"
+        },
+        {
+          "type": "text",
+          "text": "●切换用户："
+        },
+        {
+          "type": "code",
+          "text": "kubectl config use-context soso@kubernetes"
+        },
+        {
+          "type": "text",
+          "text": "●删除上下文："
+        },
+        {
+          "type": "code",
+          "text": "kubectl config delete-context soso@kubernetes"
+        },
+        {
+          "type": "text",
+          "text": "●创建角色\n（命令行方式）：kubectl create role role-reader --verb=get,list,watch --resource=pod,svc\n（yaml文件的额方式）：vim role.yaml\n●查看角色："
+        },
+        {
+          "type": "code",
+          "text": "kubectl get roles"
+        },
+        {
+          "type": "text",
+          "text": "●查看角色的详情信息："
+        },
+        {
+          "type": "code",
+          "text": "kubectl describe role role-reader"
+        },
+        {
+          "type": "text",
+          "text": "●用户和角色绑定："
+        },
+        {
+          "type": "code",
+          "text": "kubectl create rolebinding myrole-binding --role=role-reader --user=soso；"
+        },
+        {
+          "type": "text",
+          "text": "也可以使用yaml文件的形式：vim role-binding.yaml"
+        },
+        {
+          "type": "heading",
+          "text": "k8s是什么？请说出你的了解？"
+        },
+        {
+          "type": "text",
+          "text": "答：Kubenetes是一针对容器应用，进行自动部署，弹性伸缩和管理的开源系统。主要功能是生产环境中的容器编排。"
+        },
+        {
+          "type": "text",
+          "text": "K8S是Google公司推出的，它来源于由Google公司内部使用了15年的Borg系统，集结了Borg的精华。"
+        },
+        {
+          "type": "heading",
+          "text": "k8s的组件了解吗"
+        },
+        {
+          "type": "text",
+          "text": "组件：\nmaster节点上的组件\napiserver：k8s系统的入口，封装了核心对象的增删改查功能。\nscheduler：负责pod的节点选择，负责集群的资源调度，组件抽离\ncontroller：执行各种控制器，目前提供了很多种调度器保证k8s集群的正常运行\nnode节点上的组件\nkubelet：负责管控容器，kubelet会从k8sapiserver接受pod的创建请求，启动和停止容器，监控容器的状态并汇报给k8sapiserver\nk8s-proxy：负责为pod创建代理服务。k8s-proxy会从apiserver获取所有的service信息，并根据service的信息创建代理服务，实现service到pod的请求路由和转发，从而实现k8s层级的虚拟转发网络"
+        },
+        {
+          "type": "code",
+          "text": "docker engine：docker引擎，负责本机的容器创建和管理工作以及镜像的拉取"
+        },
+        {
+          "type": "text",
+          "text": "flannel网络插件\netcd可以部署在master也可以单独部署，分布式键值存储系统，用于保存集群状态数据，比如pod、service、等对象信息"
+        },
+        {
+          "type": "heading",
+          "text": "什么是Kubernetes？它的主要特点是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Kubernetes是一个开源的容器编排平台，用于自动化部署、扩展和管理容器化应用程序。其主要特点包括："
+        },
+        {
+          "type": "text",
+          "text": "+ 自动化部署、扩展和管理容器化应用程序。\n+ 提供高可用性、弹性和自愈能力。\n+ 提供灵活的容器编排和调度功能。\n+ 支持多种云平台和物理基础设施。\n+ 提供丰富的监控、日志和调试功能。"
+        },
+        {
+          "type": "heading",
+          "text": "Kubernetes中的Pod是什么？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Pod是Kubernetes中最小的部署单元，它可以包含一个或多个紧密相关的容器。Pod提供了一种抽象层，用于封装容器应用、存储、网络等资源。Pod的作用是为容器提供一个运行环境，容器共享Pod内的网络和存储资源。"
+        },
+        {
+          "type": "heading",
+          "text": "什么是Kubelet？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Kubelet是运行在每个Kubernetes节点上的代理程序，负责管理节点上的Pod和容器。Kubelet负责与Kubernetes Master节点通信，接收Pod的配置信息并确保Pod按照配置运行在节点上。"
+        },
+        {
+          "type": "heading",
+          "text": "Kubernetes中的Service是什么？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Service是Kubernetes中的一种抽象，用于定义一组Pod的访问方式。Service提供了一个稳定的网络端点，允许其他应用或用户访问Pod。Service可以通过标签选择器匹配一组Pod，并为这些Pod提供一个统一的入口。"
+        },
+        {
+          "type": "heading",
+          "text": "什么是Kubernetes的控制器？它们的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Kubernetes的控制器是用于管理Pod和其他资源的控制器。常见的控制器包括ReplicaSet、Deployment、StatefulSet等。它们的作用是确保系统中的资源处于期望的状态，并根据需要进行自动扩展、缩容或滚动更新。"
+        },
+        {
+          "type": "heading",
+          "text": "Kubernetes中的Namespace是什么？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Namespace是Kubernetes中用于将集群划分为多个虚拟集群的一种方式。每个Namespace可以包含一组资源，如Pod、Service、Deployment等。Namespace的作用是帮助用户在集群中组织和隔离资源，使其更易管理。"
+        },
+        {
+          "type": "heading",
+          "text": "什么是Kubernetes的Deployment？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Deployment是Kubernetes中用于定义Pod和ReplicaSet的控制器。Deployment提供了一种声明式的方式来管理Pod的部署和更新，可以实现滚动更新、回滚等功能，确保应用的稳定运行。"
+        },
+        {
+          "type": "heading",
+          "text": "Kubernetes中的ConfigMap和Secret分别是什么？它们的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "ConfigMap用于存储应用程序的配置信息，如环境变量、配置文件等，以便应用程序能够动态获取配置信息。Secret 用于存放敏感数据。Base64 编码不提供保密性，需要额外配置访问控制与静态加密。"
+        },
+        {
+          "type": "heading",
+          "text": "如何进行Kubernetes集群的扩展和缩容？"
+        },
+        {
+          "type": "text",
+          "text": "Kubernetes集群的扩展和缩容可以通过调整ReplicaSet的副本数量来实现。通过增加或减少ReplicaSet的副本数量，Kubernetes会自动创建或销毁Pod来适应集群的负载变化。"
+        },
+        {
+          "type": "heading",
+          "text": "Kubernetes中的Pod如何进行日志查看和调试？"
+        },
+        {
+          "type": "text",
+          "text": "可以通过kubectl命令行工具来查看Pod的日志，例如："
+        },
+        {
+          "type": "code",
+          "text": "kubectl logs <pod_name>"
+        },
+        {
+          "type": "text",
+          "text": "另外，可以通过kubectl exec命令进入Pod内部进行调试："
+        },
+        {
+          "type": "code",
+          "text": "kubectl exec -it <pod_name> -- /bin/bash"
+        },
+        {
+          "type": "text",
+          "text": "2、k8s的控制器用过哪几种"
+        },
+        {
+          "type": "text",
+          "text": "deployment：负责管理pod副本，保证pod的实际运行数量与指定的数量一致，比RC更完\nreplication controller：负责管理副本的数量，是实现弹性伸缩、动态扩容和滚动升级的核心\ndaemonset：DaemonSet 确保全部（或者某些）节点上运行一个 Pod 的副本。当有节点加入集群时，会为他们新增一个 Pod。\nstatefulset：StatefulSet 中的 Pod 拥有一个具有黏性的、独一无二的身份标识。这个标识基于StatefulSet 控制器分配给每个 Pod 的唯一顺序索引。唯一标识格式：podname.servicename.namespace名称.svc.cluster.local，有序的创建删除pod"
+        },
+        {
+          "type": "text",
+          "text": "3、k8s的资源对象"
+        },
+        {
+          "type": "text",
+          "text": "资源对象：\nProjected Volume：为了给容器提供预先定义好的数据\nsecret：主要用来保存小片敏感数据，例如密码、用户名、token等，创建secret后，pod引用这个secret才能使用\nconfigmap：保存的是不需要加密的一些配置信息。\ndownwardapi：用于在容器中获取pod的基本信息\nserviceaccount：用以给pod提权，需要定义角色、定义绑定规则，将定义的角色通过绑定规则与clusterrole绑定，然后serviceaccount关联clusterrole，pod引用这个serviceaccount实现提权\nservice：service是pod的一个逻辑分组，是pod服务的对外入口抽象。service同样也通过pod的标签来选择pod，与控制器一致。\nClusterIP：默认类型，自动分配一个仅可在内部访问的虚拟IP。应用方式：内部服务访问\nNodePort：在ClusterIP的基础之上，为集群内的每台物理机绑定一个端口，外网通过任意节点的物理机IP:端口来访问服务。应用方式：外服访问服务\nLoadBalance：在NodePort基础之上，提供外部负载均衡器与外网统一IP，此IP可以将请求转发到对应服务上。这个是各个云厂商提供的服务。应用方式：外服访问服务\nExternalName：引入集群外部的服务，可以在集群内部通过别名方式访问（通过 serviceName.namespaceName.svc.cluster.local访问）\n支持持久化存储\nstorageclass：定义了如何创建pv\nPV：描述的是持久化存储卷，主要定义的是一个持久化存储在宿主机上的目录，比如一个nfs的挂载目录\nPVC：描述的是pod所希望使用的持久化存储的属性，比如。volume存储的大小、可读写权限等等\n静态存储：集群管理员手工创建pv，在定义pv时需要将后端存储的特性进行设置\n动态存储供给：管理员无需创建pv，而是通过storageclass的设置对后端存储进行描述，标记为某种类型。此时要求pvc对存储的类型进行声明，系统将自动完成pv的创建以及与pvc的绑定"
+        },
+        {
+          "type": "text",
+          "text": "4、k8s遇到过什么问题*"
+        }
+      ]
+    },
+    {
+      "slug": "jenkins",
+      "title": "Jenkins",
+      "summary": "构建、发布流程与代码仓库集成",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Git是分布式版本控制系统，所以，每个机器都必须注册：你的名字和Email地址。"
+        },
+        {
+          "type": "text",
+          "text": ":::color1\n服务端"
+        },
+        {
+          "type": "text",
+          "text": "1、创裸库git init --bare testgit"
+        },
+        {
+          "type": "text",
+          "text": "客户端"
+        },
+        {
+          "type": "text",
+          "text": "2、ssh-keygen    #生成秘钥"
+        },
+        {
+          "type": "text",
+          "text": "3、yum install -y git    git clone git@example.org:demo/repo.git    ls 克隆git仓库"
+        },
+        {
+          "type": "text",
+          "text": "4、   cd testgit        vim tesi.txt  使用 \"git add\" 建立跟踪  把 文件添加到暂存区"
+        },
+        {
+          "type": "text",
+          "text": "5、git commit -m \"test1\"   提交文件到仓库分支：  -m “描述"
+        },
+        {
+          "type": "text",
+          "text": "6、 git status 查看git状态：  需要先add 然后 commit 如果有修改的情况  需要重新执行add  commit"
+        },
+        {
+          "type": "text",
+          "text": "_版本回退__    git log    查ID号_"
+        },
+        {
+          "type": "text",
+          "text": "_git reset --hard HEAD^   回最初始          git reset --hard dd66ff回指定的ID号_"
+        },
+        {
+          "type": "heading",
+          "text": "删除文件"
+        },
+        {
+          "type": "text",
+          "text": "rm -rf test.txt  未添加到暂存区，可直接删除"
+        },
+        {
+          "type": "text",
+          "text": "git rm --cache test.txt #从暂存区移除"
+        },
+        {
+          "type": "text",
+          "text": "git rm -f 文件名 从工作区和暂存区移除"
+        },
+        {
+          "type": "heading",
+          "text": "修改文件"
+        },
+        {
+          "type": "text",
+          "text": "暂存区修改名称      git mv a.txt  d.txt"
+        },
+        {
+          "type": "heading",
+          "text": "将代码上传到仓库的master分支"
+        },
+        {
+          "type": "text",
+          "text": "git add a.txt       git commit -m \"add\"         git push origin master#上传到中心仓库master分支"
+        },
+        {
+          "type": "text",
+          "text": "git branch -d 分支名 删除分支 -D 强制删除"
+        },
+        {
+          "type": "heading",
+          "text": "创建分支并合并分支"
+        },
+        {
+          "type": "text",
+          "text": "git branch dev   #创建分支。"
+        },
+        {
+          "type": "text",
+          "text": "git branch    #查看分支。*在哪里就表示当前是哪个分支"
+        },
+        {
+          "type": "text",
+          "text": "git checkout dev   切换分支:"
+        },
+        {
+          "type": "text",
+          "text": "git branch   *就是主分支"
+        },
+        {
+          "type": "heading",
+          "text": "合并分支："
+        },
+        {
+          "type": "heading",
+          "text": "git merge dev"
+        },
+        {
+          "type": "heading",
+          "text": "git push origin master"
+        },
+        {
+          "type": "heading",
+          "text": "git branch -d dev  合并完可以删除"
+        },
+        {
+          "type": "heading",
+          "text": "tag版本推送"
+        },
+        {
+          "type": "text",
+          "text": "git add *"
+        },
+        {
+          "type": "text",
+          "text": "git commit -m \"new e.txt\""
+        },
+        {
+          "type": "text",
+          "text": "git tag -a \"v1.1\" -m \"new e.txt\""
+        },
+        {
+          "type": "text",
+          "text": "git push origin v1.1"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "heading",
+          "text": "jenkins的工作流程"
+        },
+        {
+          "type": "text",
+          "text": "job的风格maven"
+        },
+        {
+          "type": "text",
+          "text": "开发那边把代码上传到gitlap,"
+        },
+        {
+          "type": "text",
+          "text": "开发上传到代码仓库，然后\t从git仓库拉取代码（需要git插件，jenkins服务器下载git，并将jenkins的公钥配置到仓库的ssh密钥，jenkinsweb界面配置自己的私钥），通过maven编译打包（可以达成war包或jar包，需要jdk和maven的环境和插件），将打包好的包发送到web服务器的网站发布目录（需要将jenkins的公钥发送到web服务器对应的用户家目录）"
+        },
+        {
+          "type": "text",
+          "text": "Jenkins的工作流程包括：1）开发人员提交代码到版本控制系统；2）Jenkins监控版本控制系统的变化；3）当有代码变化时，Jenkins触发构建任务；4）Jenkins下载代码并执行构建、测试等任务；5）构建完成后，Jenkins将构建结果通知相关人员；6）如果构建成功，部署到目标环境；7）定期清理过期构建。Jenkins的工作流程可以实现持续集成、持续交付等自动化流程。"
+        },
+        {
+          "type": "heading",
+          "text": "jenkins功能强大到哪里"
+        },
+        {
+          "type": "text",
+          "text": "jenkins可以进行参数化构建，版本回退（可以基于修订号以及标签、分支进行版本回退或构建）。也可以实现自动发布，定时发布，需要在jenkins和gitlab仓库配置gitlab webhook插件。"
+        },
+        {
+          "type": "heading",
+          "text": "maven是来干嘛的，编译打包的时候可以加什么参数"
+        },
+        {
+          "type": "text",
+          "text": "我们一般编译打包的，用clean、package，但是还有其他参数，这个没有太去查过，不过应该不难，可以打成war包，发布到tomcat的默认发布目录中，或者打成jar包，直接使用命令 java -jar jar包名称 运行，一般微服务会打成jar包；"
+        },
+        {
+          "type": "heading",
+          "text": "产品的发布流程"
+        },
+        {
+          "type": "text",
+          "text": "先将产品设计成型 > 然后再有开发人员开发代码>产品做好之后由测试人员来测试功能>最后确认产品测试正常再由运维人员发布上线"
+        },
+        {
+          "type": "heading",
+          "text": "GitHub、Gitee、Gitlab有什么区别？"
+        },
+        {
+          "type": "text",
+          "text": "+ git 是一种版本控制系统，是一个命令，是一种工具。\n+ github 是一个基于git实现在线代码托管的仓库，向互联网开放，企业版要收钱。\n+ gitlab 类似 github，一般用于在企业内搭建git私服，要自己搭环境。\n+ gitee 即码云，是 oschina 免费给企业用的，不用自己搭建环境。"
+        },
+        {
+          "type": "heading",
+          "text": "GitHub、GitLab 不同点："
+        },
+        {
+          "type": "text",
+          "text": "1、GitHub如果使用私有仓库，是需要付费的，GitLab可以在上面搭建私人的免费仓库。\n2、GitLab让开发团队对他们的代码仓库拥有更多的控制，相对于GitHub，它有不少的特色：\n(1)允许免费设置仓库权限\n(2)允许用户选择分享一个project的部分代码\n(3)允许用户设置project的获取权限，进一步提升安全性\n(4)可以设置获取到团队整体的改进进度\n(5)通过innersourcing让不在权限范围内的人访问不到该资源"
+        }
+      ]
+    },
+    {
+      "slug": "ansible",
+      "title": "Ansible",
+      "summary": "清单、模块与批量配置管理",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "三种工作模式"
+        },
+        {
+          "type": "text",
+          "text": "role   yaml    点对点"
+        },
+        {
+          "type": "heading",
+          "text": "1. 你对Ansible有什么了解？"
+        },
+        {
+          "type": "text",
+          "text": "Ansible是一个开源的自动化工具，用于部署、配置和管理计算机系统。它基于Python开发，使用简单的YAML语言来描述自动化任务，不需要在被管理的主机上安装客户端。Ansible可以用于自动化服务器的部署、配置管理、应用部署、云基础设施管理等多个领域。它的核心概念包括Playbooks（用于描述自动化任务的YAML文件）、Roles（用于组织Playbooks的任务和变量）、Inventory（用于管理被管理主机的清单）等。Ansible的设计理念是简单易用、可读性强、可扩展性好，使得它成为了许多组织和团队在自动化领域的首选工具之一。"
+        },
+        {
+          "type": "text",
+          "text": "ansible    主机的列表名   -m  调用的模块  -a  \"命令\""
+        },
+        {
+          "type": "heading",
+          "text": "模块类型"
+        },
+        {
+          "type": "text",
+          "text": "shell   #万金油模块"
+        },
+        {
+          "type": "text",
+          "text": "command模块  #默认模块，不能用管道，shell模块可以用管道"
+        },
+        {
+          "type": "text",
+          "text": "ansible-playbook    name.yml --synctax-check   检查语法正确性"
+        },
+        {
+          "type": "code",
+          "text": "src=:指定源文件路径\ndest=:目标地址（拷贝到哪里）\nowner:指定属主\ngroup:指定属组\nyum 模块     #下载模块"
+        },
+        {
+          "type": "code",
+          "text": "state=     #状态是什么，干什么\nstate=absent       用于remove安装包\nstate=latest       表示最新的\nstate=removed      表示卸载\nname=下载的服务"
+        },
+        {
+          "type": "text",
+          "text": "service模块   #管理服务"
+        },
+        {
+          "type": "code",
+          "text": "name=名字\nstate=started 启动\nstate=stopped 关闭\nstate=restarted#重启\nenabled=no/yes   开机自启确认"
+        },
+        {
+          "type": "text",
+          "text": "file模块    #远程创建文件的模块"
+        },
+        {
+          "type": "code",
+          "text": "owner:修改属主\ngroup:修改属组\nmode:修改权限\npath=:要修改文件的路径\nrecurse：递归的设置文件的属性，只对目录有效\nyes:表示使用递归设置\nstate:\ntouch:创建一个新的空文件\ndirectory:创建一个新的目录，当目录存在时不会进行修改user模块  #远程创建用户的模块"
+        },
+        {
+          "type": "text",
+          "text": "cron 模块 #远程添加定时任务模块"
+        },
+        {
+          "type": "code",
+          "text": "做定时任务要添加名字name\nminute   分\nhour   时\nday    日\nmonth   月\nweekday   周\nabsent     关闭\nmount   #远程添加挂载"
+        },
+        {
+          "type": "text",
+          "text": "get_url 模块 #下载模块"
+        },
+        {
+          "type": "text",
+          "text": "url  指定下载地址"
+        },
+        {
+          "type": "heading",
+          "text": "ansible一般是怎么查看帮助"
+        },
+        {
+          "type": "text",
+          "text": "我通常会先用ansible-doc  -l 获取一下全部模块的信息去寻找自己想要使用的模块  然后用ansible-doc 加上模块   然后/EXAM 去直接调用他的使用方法"
+        },
+        {
+          "type": "heading",
+          "text": "ansible剧本"
+        },
+        {
+          "type": "text",
+          "text": "handlers #调用"
+        },
+        {
+          "type": "text",
+          "text": "文件以 .yml 结尾"
+        },
+        {
+          "type": "text",
+          "text": "hosts: 参数指定了对哪些主机进行操作；"
+        },
+        {
+          "type": "text",
+          "text": "user: 参数指定了使用什么用户登录远程主机操作；"
+        },
+        {
+          "type": "text",
+          "text": "tasks: 指定了一个任务."
+        },
+        {
+          "type": "text",
+          "text": "name:参数同样是对任务的描述，在执行过程中会打印出来。"
+        },
+        {
+          "type": "text",
+          "text": "检测剧本正确语法： ansible-playbook   检查的文件名--syntax-check"
+        },
+        {
+          "type": "heading",
+          "text": "角色"
+        },
+        {
+          "type": "text",
+          "text": "ansible-galaxy init tomcat    #一键生成角色目录"
+        },
+        {
+          "type": "text",
+          "text": "目录顺序:"
+        },
+        {
+          "type": "text",
+          "text": "role_name/     ---角色名称=目录"
+        },
+        {
+          "type": "text",
+          "text": "files/：存储一些可以用copy调用的静态文件。"
+        },
+        {
+          "type": "text",
+          "text": "tasks/： 存储任务的目录,此目录中至少应该有一个名为main.yml的文件，用于定义各task；其它的文件需要由main.yml进行“包含”调用；"
+        },
+        {
+          "type": "text",
+          "text": "handlers/:此目录中至少应该有一个名为main.yml的文件，用于定义各handler；其它的文件需要由（与notify:名字相同，方便notify通知执行下一条命令）通过main.yml进行“包含”调用；"
+        },
+        {
+          "type": "text",
+          "text": "vars/：此目录中至少应该有一个名为main.yml的文件，用于定义各variable；其它的文件需要由main.yml进行“包含”调用；"
+        },
+        {
+          "type": "text",
+          "text": "templates/：存储由template模块调用的模板文本； （也可以调用变量）"
+        },
+        {
+          "type": "text",
+          "text": "site.yml：定义哪个主机应用哪个角色"
+        },
+        {
+          "type": "heading",
+          "text": "2. Ansible 异步和同步？"
+        },
+        {
+          "type": "text",
+          "text": "可使用Ansible来自动化服务器的部署和配置。我编写了Ansible Playbooks来定义所需的配置和任务，并使用Ansible来管理多个服务器。。"
+        },
+        {
+          "type": "heading",
+          "text": "3. 你认为Ansible的优势是什么？"
+        },
+        {
+          "type": "text",
+          "text": "Ansible的优势包括易于学习和使用、基于代理的无需客户端部署、支持多种操作系统和云平台、可扩展性强、以及丰富的社区支持和模块。"
+        },
+        {
+          "type": "heading",
+          "text": "4. 你如何使用Ansible来自动化部署和配置？"
+        },
+        {
+          "type": "text",
+          "text": "使用 Ansible Playbooks来定义所需的软件包安装、配置文件设置、服务启动等任务，并将这些Playbooks应用于需要自动化部署和配置的服务器。"
+        },
+        {
+          "type": "heading",
+          "text": "5. 你如何处理Ansible的错误和故障？"
+        },
+        {
+          "type": "text",
+          "text": "当处理Ansible的错误和故障时，我会查看Ansible的日志和输出，以便找出问题所在。我还会使用Ansible的调试模式来详细了解任务的执行过程，并进行适当的调整和修复。"
+        },
+        {
+          "type": "heading",
+          "text": "6. 你如何管理Ansible的变量和模板？"
+        },
+        {
+          "type": "text",
+          "text": "我管理Ansible的变量和模板通过定义变量文件和使用Jinja2模板语言来生成配置文件。这样可以使配置更加灵活和可维护。"
+        },
+        {
+          "type": "heading",
+          "text": "8. 你有使用Ansible的最佳实践吗？"
+        },
+        {
+          "type": "text",
+          "text": "我遵循Ansible的最佳实践，包括使用角色来组织Playbooks、管理变量和模板、尽量避免在Playbooks中包含复杂的逻辑、以及使用Ansible Galaxy来获取和分享角色。"
+        },
+        {
+          "type": "heading",
+          "text": "9. 你如何在Ansible中管理多个主机和组？"
+        },
+        {
+          "type": "text",
+          "text": "在 Ansible中管理多个主机和组通过定义主机清单文件，将主机分组并为每个组定义相应的变量。"
+        },
+        {
+          "type": "heading",
+          "text": "10. 你对Ansible的角色和playbooks有什么了解？"
+        },
+        {
+          "type": "text",
+          "text": "Ansible的角色和playbooks是Ansible中的核心概念。角色是一组任务、处理器、变量等的集合，用于实现特定的功能。而playbooks是用来描述一系列任务的YAML文件，可以调用角色来完成特定的工作。"
+        }
+      ]
+    }
+  ]
+}

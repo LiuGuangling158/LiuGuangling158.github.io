@@ -1,0 +1,514 @@
+{
+  "group": "监控与日志",
+  "description": "采集、告警与故障分析",
+  "docs": [
+    {
+      "slug": "zabbix",
+      "title": "Zabbix",
+      "summary": "主动与被动监控、自定义指标、自动发现和告警",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "随着业务的细化，监控的业务越来越多"
+        },
+        {
+          "type": "text",
+          "text": "Zabbix是一款开源的网络监控和管理系统，用于实时监控网络设备、服务器和应用程序的性能和可用性。它能够收集、分析和报告各种指标，帮助管理员及时发现和解决问题，保障系统稳定运行。"
+        },
+        {
+          "type": "text",
+          "text": "Zabbix监控和负载均衡应用交付可以帮助确保应用的高可用性和性能。以下是如何结合Zabbix监控和负载均衡应用交付的一般步骤："
+        },
+        {
+          "type": "text",
+          "text": "1.  安装和配置Zabbix监控系统：首先需要在服务器上安装和配置Zabbix监控系统，包括Zabbix Server和Zabbix Agent。配置监控项、触发器和图形以监控服务器的性能和状态。\n2.  部署负载均衡器：选择适合的负载均衡器，如Nginx、HAProxy等，并进行部署和配置。负载均衡器可以分发流量到多台后端服务器，提高应用的可用性和性能。\n3.  配置Zabbix监控负载均衡器：在Zabbix监控系统中配置监控项和触发器，以监控负载均衡器的性能和状态。监控负载均衡器的负载情况、连接数、响应时间等指标。\n4.  监控后端服务器：配置Zabbix监控系统监控后端服务器的性能和状态，包括CPU、内存、磁盘、网络等指标。确保后端服务器正常运行并能够应对负载均衡器的流量分发。\n5.  设置警报和通知：在Zabbix监控系统中设置警报规则，当监控项达到预设的阈值时触发警报。配置通知方式，如邮件、短信等，及时通知管理员。"
+        },
+        {
+          "type": "text",
+          "text": "通过结合Zabbix监控和负载均衡应用交付，可以实现对应用的全面监控和管理，提高应用的可用性、性能和稳定性。"
+        },
+        {
+          "type": "heading",
+          "text": "1、Zabbix监控的优缺点有哪些"
+        },
+        {
+          "type": "text",
+          "text": "优点：开源、无软件成本、server端对设备性能要求低、支持的设备多，自带多种监控模板、能实现自动化监控、开放式接口，扩展性强。"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix监控和负载均衡应用交付；"
+        },
+        {
+          "type": "text",
+          "text": "缺点:需在被监控主机上安装agent， 所有数据都存在数据库里，产生的数据量很大，瓶颈主要在数据库。UI图形展示（grafana）"
+        },
+        {
+          "type": "text",
+          "text": "1. 减少不必要的监控项：审查Zabbix监控项的配置，删除或者禁用不必要的监控项，以减少对数据库的查询负担。\n2. 定期备份和清理历史数据：定期备份和清理Zabbix数据库中的历史数据，确保数据库的大小和性能得到有效的管理和维护。\n3. 使用Zabbix代理：使用Zabbix代理来收集数据，减少直接对数据库的查询次数。代理可以在被监控的主机上运行，定期收集数据并发送给Zabbix服务器，减轻了对数据库的直接访问。"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix怎么实现监控的？"
+        },
+        {
+          "type": "text",
+          "text": "1.创建主机群组 2.创建主机加入主机组 3.添加模板4.模板关联主机5.创建监控项6.创建触发器7.配置告警动作8.创建图形"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix的监控2种模式?"
+        },
+        {
+          "type": "text",
+          "text": "被动模式：server端向agent端请求获取监控项配置的相关数据，agent端响应，并将数据发送给server端   ，监控对象上报故障"
+        },
+        {
+          "type": "text",
+          "text": "优点：占用网络资源少，占用存储资源少"
+        },
+        {
+          "type": "text",
+          "text": "缺点：及时性差"
+        },
+        {
+          "type": "text",
+          "text": "主动模式：agent端主动向server请求与自己相关监控配置，主动将server配置的监控项的相关数据发送给server端  ，定时查看业务状态"
+        },
+        {
+          "type": "text",
+          "text": "优点：及时性好。"
+        },
+        {
+          "type": "text",
+          "text": "缺点：占用资源"
+        },
+        {
+          "type": "text",
+          "text": "server需要mysql    proxy也需要mysql"
+        },
+        {
+          "type": "text",
+          "text": "在企业中，Zabbix通常使用被动模式。被动模式下，Zabbix服务器主动向被监控的主机发送请求，获取数据。这种模式适用于需要对被监控主机进行实时监控和数据采集的情况，例如监控服务器的性能指标、日志信息等。"
+        },
+        {
+          "type": "heading",
+          "text": "3、zabbix监控过什么"
+        },
+        {
+          "type": "text",
+          "text": "zabbix监控redis集群的状态，监控mysql主从的状态，mysql查询吞吐量（show global status like “questions”；）、连接情况（ show status like '%connect%';）、缓冲池情况（show variables like ‘innodb_buffer_pool%’）"
+        },
+        {
+          "type": "text",
+          "text": "nginx的状态，cpu利用率，cpu负载、磁盘使用情况"
+        },
+        {
+          "type": "text",
+          "text": "读写速率\nCPU\n监控cpu负载\n监控使用cpu资源最多的进程\n内存"
+        },
+        {
+          "type": "text",
+          "text": "业务（网页是否能访问、是否可以完成下订单、注册用户）\n服务的响应时间\n服务的并发量（活动用户、非活动用户）"
+        },
+        {
+          "type": "text",
+          "text": "mysql主从状态 、吞吐率、端口、   监控NGINX  TOMCAT"
+        },
+        {
+          "type": "text",
+          "text": "搭建zabbix服务用了三台，一个server，2个agent端。"
+        },
+        {
+          "type": "heading",
+          "text": "4、常用命令"
+        },
+        {
+          "type": "text",
+          "text": "zabbix_get -s 192.0.2.26 -k  system.cpu.load[all,avg5] -p 10050       点对点命令     分布式"
+        },
+        {
+          "type": "code",
+          "text": "rpm -qa | grep \"zabbix\"   查看版本"
+        },
+        {
+          "type": "heading",
+          "text": "Zabbix和Prometheus都是监控工具，但是它们的主要区别在哪里？"
+        },
+        {
+          "type": "text",
+          "text": "答：Zabbix是一个传统的基于代理的监控工具，它通过安装代理程序在被监控主机上收集数据，然后将数据发送给Zabbix服务器进行处理和存储。而Prometheus是一个基于HTTP的无代理监控工具，它通过HTTP协议直接从被监控主机上获取指标数据，然后存储在自己的时间序列数据库中。"
+        },
+        {
+          "type": "heading",
+          "text": "5、什么是Zabbix？它的作用是什么？"
+        },
+        {
+          "type": "text",
+          "text": "答：Zabbix是一款开源的网络监控和管理系统，用于实时监测各种网络参数、服务器状态和网络服务。它可以帮助管理员及时发现并解决网络和服务器方面的问题，提高系统的稳定性和可靠性。"
+        },
+        {
+          "type": "heading",
+          "text": "6、讲讲你对监控的理解，监控的目的是什么"
+        },
+        {
+          "type": "text",
+          "text": "保证服务器系统的安全运营；并提供灵活的通知机制以让系统管理员快速定位/解决存在的各种问题。"
+        },
+        {
+          "type": "heading",
+          "text": "7、zabbix自定义监控怎么做"
+        },
+        {
+          "type": "text",
+          "text": "先创建监控脚本，测试一下能否获取到我们想获取的值，然后在zabbix_agentd.conf.d目录下创建以.conf结尾的文件，在文件中写入UserParameter=<key>,<command>，key就是自定义监控项的名字，command是要执行的命令或者你创建的脚本的执行路径"
+        },
+        {
+          "type": "heading",
+          "text": "8、zabbix的自动发现功能"
+        },
+        {
+          "type": "text",
+          "text": "自动发现时需要先限定授权范围并核对监控模板。"
+        },
+        {
+          "type": "heading",
+          "text": "9、zabbix分布式监控有什么特点"
+        },
+        {
+          "type": "text",
+          "text": "主要缓解server监控端的压力，当agent过多时，server需要跟多个agent进行交互，数据过多时，server承受不住那么大的压力。所以可以在server和agent之间增加proxy，proxy代替server搜集数据，然后将数据统一发送给server。"
+        },
+        {
+          "type": "text",
+          "text": "轻量级："
+        },
+        {
+          "type": "text",
+          "text": "1.占用资源少（内存、CPU）"
+        },
+        {
+          "type": "text",
+          "text": "2.大小  小"
+        },
+        {
+          "type": "text",
+          "text": "3.对基础环境几乎没有依赖性"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix遇到过什么问题"
+        },
+        {
+          "type": "text",
+          "text": "问题1：主机有30多个图形，但是查看时只显示了20个图形。"
+        },
+        {
+          "type": "text",
+          "text": "原因：是因为zabbix的php默认值为20。"
+        },
+        {
+          "type": "text",
+          "text": "解决：修改zabbix前端默认配置文件 defines.inc.php中的 ZBX_MAX_GRAPHS_P ER_PAGE变量值，重启服务即可。"
+        },
+        {
+          "type": "text",
+          "text": "问题2: 内存溢出导致zabbix_server服务关闭？"
+        },
+        {
+          "type": "text",
+          "text": "解决：修改/etc/zabbix/zabbix_server.conf配置文件里添加CacheSize=1024M ，重启服务"
+        },
+        {
+          "type": "text",
+          "text": "问题3：Zabbix给新机器添加监控，按正常操作完成后，发现主机那一栏最后的灯不亮"
+        },
+        {
+          "type": "text",
+          "text": "解决：检查防火墙和SELinux是否关闭，查zabbix_server日志，查zabbox是否启动，来回检查了好几遍，没发现问题，删除后重新加了两遍，还是灯不亮，后来在网上找相关的解决方法，试了发现不是自己遇到的问题，等过了一段时间发现灯正常亮了。"
+        },
+        {
+          "type": "text",
+          "text": "## 8.  zabbix agent端能够执行脚本，但是zabbix server端zabbix get获取不到数据，响应超时，为什么\n可能是防火墙没有开放，可以看一下日志，如果没有报错的话说明请求根本就没有发送过去，可以看一下agent端的配置文件有没有问题，如果有错误日志可以看一下是拒绝访问还是那些问题。"
+        },
+        {
+          "type": "heading",
+          "text": "9.  Zabbix是怎么开启微信报警的？"
+        },
+        {
+          "type": "text",
+          "text": "首先，需要有一个微信企业号。（一个实名认证的[微信号]一个可以使用的[手机号]一个可以登录的[邮箱号]"
+        },
+        {
+          "type": "text",
+          "text": "下载并配置微信公众平台私有接口。"
+        },
+        {
+          "type": "text",
+          "text": "配置Zabbix告警，（增加示警媒介类型，添加用户报警媒介，添加报警动作）。"
+        },
+        {
+          "type": "heading",
+          "text": "客户端批量管理"
+        },
+        {
+          "type": "text",
+          "text": "先核对主机清单、模板和采集权限，再分批验证监控项是否正常返回。"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix微信报警如何做"
+        },
+        {
+          "type": "text",
+          "text": "(1)在企业微信群聊中创建机器人，记录生成的webhook地址\n(2)在server端/usr/lib/zabbix/alertscripts目录下创建一个python脚本，更换脚本中的webhook地址\n(3)创建报警媒介类型，配置消息模板\n(4)将用户和创建的报警媒介绑定\n(5)在设置触发器之后执行的动作时选择使用自定义的报警媒介"
+        },
+        {
+          "type": "text",
+          "text": "Zabbix钉钉自动监控报警"
+        },
+        {
+          "type": "text",
+          "text": "(1)首先在钉钉群中添加自定义机器人，记录webhook推送消息的地址\n(2)在监控端安装python3的依赖环境以及编译python3\n(3)在/usr/lib/zabbix/alertscripts文件下写发送信息的python脚本，脚本中使用前面记录的webhook地址\n(4)安装脚本中用到的pip模块和requests库，创建并授权脚本产生的日志文件，方便消息发送失败进行排错\n(5)在web页面中创建报警媒介类型，写好脚本的名称，并配置消息模板\n(6)将用户和报警媒介绑定\n(7)设置监控项以及触发器，配置触发器之后执行的动作为发送信息，采用自定义的报警媒介"
+        },
+        {
+          "type": "heading",
+          "text": "12.你们都监控Redis的什么指标？怎么做的？"
+        },
+        {
+          "type": "text",
+          "text": "Redis响应一个请求的时间"
+        },
+        {
+          "type": "text",
+          "text": "2. 平均每秒处理请求总数"
+        },
+        {
+          "type": "text",
+          "text": "3. 已使用内存"
+        },
+        {
+          "type": "text",
+          "text": "4.客户端连接数"
+        },
+        {
+          "type": "heading",
+          "text": "怎么做："
+        },
+        {
+          "type": "text",
+          "text": "先创建监控脚本，测试一下能否获取到我们想获取的值，AWK和cat都可以截取 内  容"
+        },
+        {
+          "type": "text",
+          "text": "然后在zabbix_agentd.conf.d目录下创建以.conf结尾的文件，"
+        },
+        {
+          "type": "text",
+          "text": "在文件中写入UserParameter=<key>,<command>，"
+        },
+        {
+          "type": "text",
+          "text": "key就是自定义监控项的名字，"
+        },
+        {
+          "type": "text",
+          "text": "command是要执行的命令或者你创建的脚本的执行路径"
+        },
+        {
+          "type": "text",
+          "text": "在zabbix页面端设置自定义监控项"
+        },
+        {
+          "type": "heading",
+          "text": "zabbix后台用"
+        },
+        {
+          "type": "text",
+          "text": "zabbix_get -s  ip  key 测试获取值是否正确。"
+        }
+      ]
+    },
+    {
+      "slug": "prometheus",
+      "title": "Prometheus",
+      "summary": "指标采集与监控组件",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Prometheus是一套使用go语言进行编写的监控工具，专注于基础监控，默认仅保留15天的监控数据，15天的监控数据，已经足够运维人员去排查和分析运维故障。"
+        },
+        {
+          "type": "heading",
+          "text": "Prometheus 监控的对象有哪些？"
+        },
+        {
+          "type": "text",
+          "text": "Prometheus 可以监控各种对象，包括物理服务器、虚拟机、容器和应用程序等。它支持多种监控方式，例如通过主动拉取指标数据、通过推送方式获取指标数据以及通过服务发现来自动发现监控目标。"
+        },
+        {
+          "type": "heading",
+          "text": "Zabbix和Prometheus都是监控工具，但是它们的主要区别在哪里？"
+        },
+        {
+          "type": "text",
+          "text": "答：Zabbix是一个传统的基于代理的监控工具，它通过安装代理程序在被监控主机上收集数据，然后将数据发送给Zabbix服务器进行处理和存储。而Prometheus是一个基于HTTP的无代理监控工具，它通过HTTP协议直接从被监控主机上获取指标数据，然后存储在自己的时间序列数据库中。"
+        },
+        {
+          "type": "heading",
+          "text": "Prometheus如何进行数据可视化和监控仪表盘的展示？"
+        },
+        {
+          "type": "text",
+          "text": "Prometheus可以通过Grafana等数据可视化工具展示监控数据和仪表盘。"
+        },
+        {
+          "type": "text",
+          "text": "用户可以使用PromQL查询语言编写查询，然后在Grafana中创建图表和仪表盘展示数据。"
+        }
+      ]
+    },
+    {
+      "slug": "elk",
+      "title": "ELK 日志平台",
+      "summary": "Elasticsearch、Logstash 和 Kibana 的分工",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "elk组件\n(1)Elasticsearch：负责日志搜索和存储\n●ES功能：搜集、分析、存储数据三大功能\n●特点：分布式；零配置；自动发现；索引自动切片；索引副本机制"
+        },
+        {
+          "type": "text",
+          "text": "(2)Logstash：负责日志的收集、分析、和处理\n(3)kibana：负责日志的可视化"
+        },
+        {
+          "type": "text",
+          "text": "(4)过程：\nlogstash安装在需要搜集日志的主机上，负责搜集日志，并发送给es集群（配置文件中input配置日志搜集的位置，filter过滤作用，output配置输出es集群的ip地址），es集群负责存储日志数据，kibana提供可视化日志分析界面"
+        },
+        {
+          "type": "text",
+          "text": "通过 Logstash 将抓取 到的数据发 ElasticSearch 集群，然后进⾏后续的数据分析活动，最后⽤ Kibana 展示结果。⽅便观察获取想要的服务的⽇志信息；"
+        },
+        {
+          "type": "text",
+          "text": "遇到问题及解决方案： Logstash 无法启动，提示 bind address；"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：logstash 会加载所有 conf 格式的文件，删除不必要的文件，保留一个conf文件即可注意：在Logstash配置文件里设置索引要带有时间后缀，以便删除防止日志量大，磁盘紧张；"
+        },
+        {
+          "type": "text",
+          "text": "logstash有哪些组件\n(1)input\n(2)filter\n(3)output"
+        },
+        {
+          "type": "heading",
+          "text": "3、Kibana:"
+        },
+        {
+          "type": "text",
+          "text": "Kibana 是一个基于浏览器页面的Elasticsearch前端展示工具，也是一个开源和免费的工具，Kibana可以为 Logstash 和 ElasticSearch 提供的日志分析友好的 Web 界面，可以帮你汇总、分析和搜索重要数据日志。c/s"
+        },
+        {
+          "type": "heading",
+          "text": "Grafana"
+        },
+        {
+          "type": "text",
+          "text": "Grafana 是一个监控仪表系统，它是由 Grafana Labs 公司开源的的一个系统监测 (System Monitoring) 工具。它可以大大帮助你简化监控的复杂度，你只需要提供你需要监控的数据，它就可以帮你生成各种可视化仪表。同时它还有报警功能，可以在系统出现问题时通知你。"
+        },
+        {
+          "type": "text",
+          "text": "是一个开源的数据可视化工具，用于监控和分析大规模的指标数据。它可以将各种数据源（如Prometheus、Elasticsearch、InfluxDB等）中的数据进行可视化展示，帮助用户更直观地理解数据、监控系统性能和分析趋势。Grafana提供了丰富的图表类型和灵活的配置选项，使用户可以根据自己的需求定制展示方式，同时支持报警功能，能够及时通知用户系统出现异常情况。Grafana已经成为许多公司和组织在数据监控和分析领域的首选工具之一。"
+        },
+        {
+          "type": "heading",
+          "text": "kibana和grafana"
+        },
+        {
+          "type": "text",
+          "text": "Kibana更适合用于日志数据的分析和搜索，而Grafana更适合用于时间序列数据的实时监控和可视化。"
+        },
+        {
+          "type": "text",
+          "text": "是两种流行的开源数据可视化工具，用于实时监控和分析数据。它们有以下一些区别："
+        },
+        {
+          "type": "text",
+          "text": "1. Kibana主要用于Elasticsearch数据的可视化和分析，而Grafana可以连接多种不同的数据源，包括Elasticsearch、InfluxDB、Prometheus等。\n2. Kibana更专注于日志和指标数据的可视化，而Grafana更适用于时间序列数据的可视化。\n3. Kibana提供了更丰富的搜索和过滤功能，适用于处理大量的日志数据。Grafana则更强调实时监控和仪表盘的展示。\n4. Kibana提供了更多的数据分析和探索功能，例如聚合、分组、排序等。Grafana则更注重数据的可视化和展示。"
+        },
+        {
+          "type": "heading",
+          "text": "elk工作流程"
+        },
+        {
+          "type": "text",
+          "text": "logstash安装在需要搜集日志的主机上，负责搜集日志，并发送给es集群（配置文件中input配置日志搜集的位置，filter过滤作用，output配置输出es集群的ip地址），es集群负责存储日志数据，kibana提供可视化日志分析界面"
+        },
+        {
+          "type": "text",
+          "text": "elasticsearch提供搜集、分析、存储数据三大功能。他的特点有：分布式、零配置、自动发现、索引自动切片，索引副本机制"
+        },
+        {
+          "type": "heading",
+          "text": "logstash有哪些组件"
+        },
+        {
+          "type": "text",
+          "text": "input、filter、output"
+        },
+        {
+          "type": "text",
+          "text": "logstash主要是用来进行日志的搜集、过滤、分析的工具，支持大量的数据获取方式，一般工作方式为C/S。client端安装在需要搜集日志的主机上，server端负责将受到的各节点日志进行过滤，修改并发送到elasticsearch上。"
+        },
+        {
+          "type": "heading",
+          "text": "logstash的过滤功能用过吗，过滤的是什么"
+        },
+        {
+          "type": "text",
+          "text": "日志过滤可以在采集时完成，也可以在 Logstash 的 filter 阶段处理。"
+        },
+        {
+          "type": "heading",
+          "text": "es集群是怎么保证数据的高可用的"
+        },
+        {
+          "type": "text",
+          "text": "ES集群通过数据复制（不会存在同一台机器上，另外两台也会存储）和分片机制（所有信息分成片 小绿框），将数据分散存储在多个节点上，即使某个节点故障，数据仍可从其他节点获取，同时提供自动故障转移和健康监控功能，确保数据高可用性。"
+        },
+        {
+          "type": "heading",
+          "text": "搜集过什么数据，怎么过滤的"
+        },
+        {
+          "type": "text",
+          "text": "数据没有搜集过，只搜集过日志信息，用来给开发优化代码。比如nginx的访问日志，其他服务的错误日志，主要搜集error和warn信息。通过filebeat的处理器进行过滤。"
+        }
+      ]
+    },
+    {
+      "slug": "incidents",
+      "title": "故障案例",
+      "summary": "MySQL 主从异常与服务器 CPU 占用过高",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "数据库复制中断"
+        },
+        {
+          "type": "text",
+          "text": "接到复制异常告警时，先核对中断发生时间、复制线程状态和最近的变更。对照两侧的版本与语法兼容性，确认失败语句及受影响的数据范围。恢复复制后，需要继续验证数据一致性。"
+        },
+        {
+          "type": "heading",
+          "text": "异常进程反复出现"
+        },
+        {
+          "type": "text",
+          "text": "当 CPU 占用异常且进程反复出现时，保留进程、登录与任务调度记录，按事件响应流程隔离受影响的主机。检查异常任务和凭据使用记录，恢复后继续观察是否复发。"
+        }
+      ]
+    }
+  ]
+}

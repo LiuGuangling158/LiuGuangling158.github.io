@@ -6,6 +6,7 @@ import HeroSlideshow from '../components/HeroSlideshow.astro';
 import SkillBadges from '../components/SkillBadges.astro';
 import GitHubCard from '../components/GitHubCard.astro';
 import BlogCalendar from '../components/BlogCalendar.astro';
+import { sections, documents } from '../utils/ops';
 import Entry from '../components/Entry.astro';
 import { library, day, topic, topicIndex } from '../utils/library';
 const posts = await library();
@@ -35,6 +36,10 @@ const tracks = topicIndex(posts);
     </section>
     <aside>
       <BlogCalendar posts={posts} />
+      <section class="paper side-box">
+        <div class="row-title"><h2>运维知识库</h2><a href="/ops/">进入 →</a></div>
+        <a class="topic-link" href="/ops/">{sections.length} 个分区 · {documents.length} 篇文档<span>搜索与查阅</span></a>
+      </section>
       <section class="paper side-box">
         <div class="row-title"><h2>学习专题</h2><a href="/series/">全部 →</a></div>
         {tracks.slice(0,6).map(t => <a class="topic-link" href={`/series/#${t.name}`}>{t.name}<span>{t.count} 篇</span></a>)}

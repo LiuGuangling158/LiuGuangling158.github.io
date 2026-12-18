@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sections } from '../../utils/ops';
+
+export function getStaticPaths() {
+  return sections.flatMap(section=>section.docs.map((doc,pos)=>({
+    params:{slug:doc.slug}, props:{section,doc,pos}
+  })));
+}
+const {section,doc,pos}=Astro.props;
+const toc=doc.blocks.map((b,i)=>({ ...b,i })).filter(b=>b.type==='heading');
+const prev=section.docs[pos-1], next=section.docs[pos+1];
+---
+<BaseLayout title={`${doc.title} — 运维知识库`} description={doc.summary}>
+  <div class="manual">
+    <div class="crumb"><a href="/ops/">运维知识库</a> / <a href={`/ops/#${section.docs[0].slug}`}>{section.group}</a> / {pos+1} 共 {section.docs.length} 篇</div>
+    <h1>{doc.title}</h1>
+    <p class="lead">{doc.summary}</p>
+    <div class="columns">
+      <aside>
+        <div class="paper catalog">
+          <strong>{section.group}</strong>
+          {section.docs.map(d=><a href={`/ops/${d.slug}/`} aria-current={d.slug===doc.slug?'page':undefined}>{d.title}</a>)}
+          {toc.length>0 && <details open><summary>本页目录</summary>
+            {toc.map(h=><a href={`#b${h.i}`}>{h.text}</a>)}
+          </details>}
+        </div>
+      </aside>
+      <article class="paper">
+        <div class="note">匿名化学习资料 · 例示地址仅作占位<br/>
+          原稿中的环境、版本和报价仅供参考。涉及删除、分区、权限或服务变更的命令，请先核对目标并在隔离环境验证。</div>
+        {doc.blocks.map((b,i)=>b.type==='heading'?<h2 id={`b${i}`}>{b.text}</h2>:
+         b.type==='code'?<pre id={`b${i}`}><code>{b.text}</code></pre>:
+         b.type==='figure'?<a class="figure" id={`b${i}`} href={b.url} target="_blank" rel="noreferrer">{b.text} ↗</a>:
+         <p id={`b${i}`}>{b.text}</p>)}
+        <footer>
+          {prev && <a href={`/ops/${prev.slug}/`}>← {prev.title}</a>}
+          {next && <a href={`/ops/${next.slug}/`}>{next.title} →</a>}
+        </footer>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+<style>
+ .manual{max-width:1060px;margin:auto}
+ .crumb,.lead,.note{color:var(--color-ink-muted);font-size:14px;line-height:1.8}
+ a,summary{color:var(--color-sakura-600);cursor:pointer}
+ a:hover{text-decoration:underline}
+ h1{font-size:clamp(25px,4vw,34px);font-weight:750;margin:14px 0 6px}
+ .columns{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;margin:24px 0;align-items:start}
+ aside{position:sticky;top:95px;min-width:0}
+ .catalog{padding:18px;max-height:calc(100dvh - 125px);overflow:auto;overflow-wrap:anywhere}
+ .catalog a{display:block;font-size:14px;color:var(--color-ink);padding:6px 0}
+ .catalog [aria-current],.catalog a:hover{color:var(--color-sakura-600);font-weight:650}
+ summary{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px;font-weight:600}
+ article{padding:clamp(18px,3vw,34px);min-width:0;overflow-wrap:anywhere;line-height:1.9}
+ article [id]{scroll-margin-top:115px}
+ article :target{outline:2px solid var(--color-sakura-400);outline-offset:4px;border-radius:5px}
+ article p{white-space:pre-line;margin:14px 0}
+ h2{font-size:20px;font-weight:700;margin:28px 0 10px;line-height:1.5}
+ pre{padding:16px;border-radius:12px;background:#222637;color:#f0f2ff;overflow:auto;font-size:14px;line-height:1.75;tab-size:4;white-space:pre-wrap}
+ .note{border-left:3px solid var(--color-sakura-400);padding-left:14px}
+ .figure{display:inline-block;margin:6px 12px 6px 0;font-size:14px}
+ footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:30px;padding-top:18px}
+ @media(max-width:800px){.columns{grid-template-columns:100%;gap:16px}aside{position:static}.catalog{max-height:158px;padding:12px 16px}}
+</style>

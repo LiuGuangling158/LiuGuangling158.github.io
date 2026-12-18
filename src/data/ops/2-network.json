@@ -1,0 +1,1324 @@
+{
+  "group": "网络与 Web",
+  "description": "从连接建立到应用服务",
+  "docs": [
+    {
+      "slug": "network",
+      "title": "连接与端口",
+      "summary": "长短连接、端口检查与浏览器请求过程",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "linux中长连接和短连接的区别"
+        },
+        {
+          "type": "text",
+          "text": "在Linux中，长连接和短连接是网络通信中常用的两种方式："
+        },
+        {
+          "type": "text",
+          "text": "1. 长连接："
+        },
+        {
+          "type": "text",
+          "text": "· 长连接指客户端和服务器之间建立一次连接后，可以重复使用该连接进行多次数据传输。"
+        },
+        {
+          "type": "text",
+          "text": "· 在长连接中，连接不会立即关闭，而是保持一段时间以便后续通信。"
+        },
+        {
+          "type": "text",
+          "text": "· 长连接可以减少连接建立和关闭的开销，提高通信效率。"
+        },
+        {
+          "type": "text",
+          "text": "· 典型的长连接应用包括HTTP/1.1中的持久连接和WebSocket协议。"
+        },
+        {
+          "type": "text",
+          "text": "1. 短连接："
+        },
+        {
+          "type": "text",
+          "text": "· 短连接指客户端和服务器每次通信都建立一个新连接，并在通信结束后立即关闭连接。"
+        },
+        {
+          "type": "text",
+          "text": "· 每次通信都需要建立新连接，传输完数据后立即关闭连接，增加了连接建立和关闭的开销。"
+        },
+        {
+          "type": "text",
+          "text": "· 短连接适用于一次性通信的场景，如HTTP/1.0中的非持久连接。"
+        },
+        {
+          "type": "text",
+          "text": "简而言之，长连接适用于需要频繁通信的场景，可以减少连接建立和关闭的开销；而短连接适用于一次性通信的场景，每次通信都建立新连接。根据具体需求和场景选择适合的连接方式来进行网络通信。"
+        },
+        {
+          "type": "heading",
+          "text": "linux如何判断某个端口是否正常"
+        },
+        {
+          "type": "code",
+          "text": "netstat -tuln\nss -tuln\ntelnet target_host 80\nnc -zv target_host port"
+        },
+        {
+          "type": "heading",
+          "text": "浏览器输入qq.com到页面加载完成发生了什么"
+        },
+        {
+          "type": "text",
+          "text": "当在浏览器中输入qq.com并按下回车键后，发生的主要步骤包括："
+        },
+        {
+          "type": "text",
+          "text": "1. DNS解析：浏览器查询qq.com的IP地址。\n2. 建立TCP连接：与qq.com的服务器建立可靠连接。\n3. 发送HTTP请求：请求网站内容。\n4. 服务器处理请求：生成响应并返回给浏览器。\n5. 返回HTTP响应：包括状态码、响应头和响应体。\n6. 浏览器渲染页面：解析HTML、CSS和JavaScript文件，显示页面。\n7. 加载其他资源：如图片、视频等。\n8. 页面加载完成：用户可以看到完整页面并与之交互。"
+        }
+      ]
+    },
+    {
+      "slug": "proxy",
+      "title": "代理与 HTTPS",
+      "summary": "正向代理、反向代理和 Nginx 证书配置",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "nginx怎么做反向代理"
+        },
+        {
+          "type": "text",
+          "text": "●提高访问速度：反向代理服务器可以缓存目标主机返回的数据，当下一次客户再访问相同的站点数据时，会直接从代理服务器的硬盘中读取，避免了重复获取资源的时间，从而提高了访问速度。\n●保护Web服务器：反向代理服务器可以保护Web服务器免受已知漏洞的影响，因为请求不会直接到达Web服务器。\n●负载均衡：反向代理服务器可以充当负载均衡器，解决网站同时处理大量请求的问题，使Web服务器能够更好地处理请求，并提高系统的性能。\nNginx 需要配置文件里面定义，如果后端地址比较多，需要用upstream 模块定义后端服务器地址池，然后再server模块中，定义location模块，用Proxy_pass 转发到此地址池。这样的效果，其实还起到了七层负载均衡的作用。其实还起到了反向代理的作用。"
+        },
+        {
+          "type": "heading",
+          "text": "nginx反向代理和正向代理"
+        },
+        {
+          "type": "text",
+          "text": "nginx是一个高性能的Web服务器和反向代理服务器，可以用来代理客户端请求并将其转发给后端服务器。反向代理是指客户端向nginx发送请求，nginx再将请求转发给后端服务器，然后将后端服务器的响应返回给客户端。这种方式可以隐藏后端服务器的真实IP地址，提高安全性。"
+        },
+        {
+          "type": "text",
+          "text": "正向代理则是指客户端向nginx发送请求，nginx再将请求转发给外部服务器，然后将外部服务器的响应返回给客户端。正向代理通常用于访问被封锁的网站或隐藏客户端的真实IP地址。"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，nginx可以同时充当反向代理和正向代理服务器，根据需要来配置不同的代理规则。反向代理主要用于负载均衡和安全性，而正向代理主要用于访问受限制的资源。"
+        },
+        {
+          "type": "heading",
+          "text": "正向代理的使用边界"
+        },
+        {
+          "type": "text",
+          "text": "正向代理代表客户端访问目标服务。原稿示例直接使用请求中的目标地址，缺少访问控制，存在开放代理风险，未收录可直接运行的配置。部署前需限制授权客户端与可访问的目标范围。"
+        },
+        {
+          "type": "heading",
+          "text": "HTTP、HTTPS 与证书"
+        },
+        {
+          "type": "text",
+          "text": "HTTPS 通过 TLS 为 HTTP 通信提供加密和完整性保护。检查服务端证书时，注意域名匹配、证书链和有效期。私钥应由服务端妥善保管。"
+        },
+        {
+          "type": "heading",
+          "text": "https证书如何加入nginx中请简述"
+        },
+        {
+          "type": "text",
+          "text": "要在Nginx中添加HTTPS证书，简述步骤如下："
+        },
+        {
+          "type": "text",
+          "text": "1. 获取SSL证书和私钥文件（.crt和.key格式）。\n2. 在Nginx配置文件的server块中添加以下配置："
+        },
+        {
+          "type": "code",
+          "text": "server {\n    listen 443 ssl;\n    server_name your_domain.com;\n\n    ssl_certificate /path/to/your_domain.crt;\n    ssl_certificate_key /path/to/your_domain.key;\n\n    # 其他HTTPS配置\n}"
+        },
+        {
+          "type": "text",
+          "text": "3. 重新加载Nginx配置使更改生效。"
+        }
+      ]
+    },
+    {
+      "slug": "logs",
+      "title": "HTTP 状态码与访问日志",
+      "summary": "错误响应、日志字段与访问量统计",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "nginx错误代码"
+        },
+        {
+          "type": "text",
+          "text": "404 - 请求的资源（网页等）不存在\n403 - Forbidden\n原因：禁止访问，请求是合法的，但是却因为服务器配置规则而拒绝响应客户端请求，此类问题一般为服务器或服务权限配置不当导致。\n解决方法： 1、确保主页文件存在，如index.php或index.html； 2、确保web服务器运行用户和站点的目录权限一致，比如你的nginx运行用户为www，你需要确保你的站点目录的所有者为www。\n404 - Not Found\n原因：服务器找不到客户端请求的指定页面，可能是请求了一个服务器上不存在的资源导致的，也有可能是服务器上的该文件被删除。\n解决方法： 1、确保输入的是正确的url； 2、确保你请求的文件在服务器上是真实存在的； 3、如果你的云服务器配置了数据盘，且站点目录在数据盘中，这时候你需要检查数据盘是否被正确挂载或者是否到期被释放掉了。\n500 - Internal Server Error\n原因：内部服务器错误，服务器遇到了意料不到的错误，不能完成客户的请求。一般为服务器的配置或内部程序的问题。\n解决方法： 1、此时可能是服务器资源占用过高，你需要查看一下服务器占用率，必要时清理内存或者重启服务器； 2、文件权限问题，确保你的服务器程序文件权限为755； 3、检查基础服务是否运行，如果您用的是LNMP架构，则需要检查php-fpm和mysql是否正常运行。\n502 - Bad Gateway\n原因：坏的网关，一般是服务器作为代理服务器请求后端的服务器时，后端的服务不可用或没有完成响应给网关服务器，一般为反向代理服务器后端的服务器节点出现故障。 解决方法： 1、检查代理服务器后端的服务器是否正常运行，以及后端服务器上的服务是否正常运行。\n503 - Service Unavailable\n原因：服务当前不可用，可能是因为服务器超载或停机维护导致，或者是反向代理服务器后面没有可以提供服务的节点。\n解决方法： 1、服务器供应商可能正在维护或者暂停服务，你可以联系一下服务器供应商； 2、还有可能就是服务器的cpu或内存占用过高，需要清理一下资源，必要时重启服务器。\n504 - Gateway Timeout\n原因：网关超时，一般是网关代理服务器请求后端服务器或者cdn请求源站服务器时，服务器没有在特定的时间内处理并响应请求，一般为服务器过载，没有在指定时间内返回数据。\n解决方法： 1、对服务器性能参数进行相关调整，包括php参数调整，数据库参数调整，web服务器参数调整； 2、必要时可以选择升级服务器配置。"
+        },
+        {
+          "type": "heading",
+          "text": "Nginx访问日志中每个字段的含义简述如下："
+        },
+        {
+          "type": "text",
+          "text": "Nginx访问日志中每个字段的含义简述如下："
+        },
+        {
+          "type": "text",
+          "text": "1. IP地址：客户端的IP地址。\n2. -：标识客户端用户身份信息的占位符。\n3. -：标识用户身份信息的占位符。\n4. 时间：访问时间和时区。\n5. 请求：客户端请求的URL和HTTP方法。\n6. 状态码：服务器响应的HTTP状态码。\n7. 数据量：传输的数据量。\n8. Referer：引导用户访问当前页面的来源页面。\n9. User-Agent：客户端的用户代理信息。"
+        },
+        {
+          "type": "heading",
+          "text": "查询访问量最高的十个 IP"
+        },
+        {
+          "type": "text",
+          "text": "以下示例假设访问日志的第一列为客户端 IP。"
+        },
+        {
+          "type": "code",
+          "text": "awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -n 10"
+        }
+      ]
+    },
+    {
+      "slug": "nginx",
+      "title": "Nginx 服务",
+      "summary": "流量限制、会话保持、负载均衡与动静分离",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "http（超文本传输协议）"
+        },
+        {
+          "type": "text",
+          "text": "nginx是一款轻量级、高性能、稳定性高、并发性好的http和反向代理服务器，nginx解析静态页面的效率非常高，处理动态请求性能比较差。单进程多线程模式，进程死掉会影响很多用户。"
+        },
+        {
+          "type": "text",
+          "text": "虚拟主机"
+        },
+        {
+          "type": "text",
+          "text": "1、基于域名的虚拟主机 （server_name来区分虚拟主机——应用：web网站）"
+        },
+        {
+          "type": "text",
+          "text": "2、基于ip的虚拟主机， （一个主机绑定多个ip地址）"
+        },
+        {
+          "type": "text",
+          "text": "3、基于端口的虚拟主机"
+        },
+        {
+          "type": "text",
+          "text": "$host\t\t\t\t请求信息中的\"Host\"，如果请求中没有Host行，则等于设置的服务器名;"
+        },
+        {
+          "type": "text",
+          "text": "$request_filename   当前请求的文件路径名（带网站的主目/usr/local/nginx/html/images/a.jpg)"
+        },
+        {
+          "type": "text",
+          "text": "$request_uri\t\t当前请求的文件路径名（不带网站的主目录/images/a.jpg）"
+        },
+        {
+          "type": "text",
+          "text": "访问日志的展示信息"
+        },
+        {
+          "type": "text",
+          "text": "log_format  main  '$remote_addr  -  $remote_user [$time_local] \"$request\" '"
+        },
+        {
+          "type": "text",
+          "text": "客户端ip           访问的客户端   访问的时间   请求的协议"
+        },
+        {
+          "type": "text",
+          "text": "'status $body_bytes_sent  \"$http_referer\" '"
+        },
+        {
+          "type": "text",
+          "text": "发送的主体大小       记录客户端访问的来历"
+        },
+        {
+          "type": "text",
+          "text": "'\"$http_user_agent\"  \"$http_x_forwarded_for\"';"
+        },
+        {
+          "type": "text",
+          "text": "记录客户端浏览的信息   客户端的ip"
+        },
+        {
+          "type": "heading",
+          "text": "nginx并发数、隐藏版本号"
+        },
+        {
+          "type": "text",
+          "text": "单机环境下参考服务器配置。 并发连接数在7000+ -8000左右。 集群模式20000+"
+        },
+        {
+          "type": "text",
+          "text": "nginx如何隐藏版本信息：  在配置文件http模块中添加server_tokens off;"
+        },
+        {
+          "type": "heading",
+          "text": "为什么做流量访问限制"
+        },
+        {
+          "type": "text",
+          "text": "+ 防止服务器被恶意攻击：如暴力破解密码等，通过限制访问速度，可以减少密码被暴力破解的可能性。\n+ 解决流量突发问题：如线上活动导致访问量突增、下班打卡的访问量突增等。\n+ 保护服务器正常运行：限流用于保护服务器不会因为承受不住同一时刻的大量并发请求而宕机，从而保障了服务器的正常运行。\n+ 抵御DDOS攻击：通过将传入请求的速率限制为真实用户的典型值，并标识目标URL地址（通过日志），还可以用来抵御DDOS攻击。\n+ 保护上游应用服务器：该功能被用来保护上游应用服务器不被同时太多用户请求所压垮。"
+        },
+        {
+          "type": "text",
+          "text": "↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓"
+        },
+        {
+          "type": "text",
+          "text": "流量限制”配置两个主要的指令，limit_req_zone和limit_req"
+        },
+        {
+          "type": "text",
+          "text": "limit_req_zone指令定义了流量限制相关的参数，而limit_req指令在出现的上下文中启用流量限制(示例中，对于”/login/”的所有请求)。"
+        },
+        {
+          "type": "text",
+          "text": "limit_req_zone指令通常在HTTP块中定义，使其可在多个上下文中使用，它需要以下三个参数："
+        },
+        {
+          "type": "heading",
+          "text": "nginx默认限制上传大小是多少 怎么设置"
+        },
+        {
+          "type": "text",
+          "text": "nginx默认限制上传大小为1MB。可以通过修改nginx配置文件中的client_max_boby_size参数来调整上传大小限制"
+        },
+        {
+          "type": "heading",
+          "text": "nginx防盗链怎么做"
+        },
+        {
+          "type": "heading",
+          "text": "防盗链的作用以及使用"
+        },
+        {
+          "type": "text",
+          "text": "模块：防盗链（ngx_http_referer_module）是为了防止非法盗链影响站点的正常访问。\n配置 vaild_referers 的参数，如 none | blocked | server_names | string字符串等， valid_referers 指令用于设置允许访问资源的网站白名单，允许一些网站合法盗链使用我们的资源；\nnone: 允许没有http_referer的请求访问资源\nblocked:允许不是http://开头的，不带协议的请求访问资源\nserver names:只允许指定ip/域名来的请求访问资源 (白名单)"
+        },
+        {
+          "type": "heading",
+          "text": "①防盗链作用"
+        },
+        {
+          "type": "text",
+          "text": "1保护网站资源：防盗链可以防止未经授权的网站获取或使用你的网站资源，如图片、视频、文档等，从而保护你的网站资源不被非法获取和使用。\n2防止攻击：一些攻击者可能会通过获取你的网站资源来进行一些恶意操作，如DDoS攻击、注入攻击等，防盗链可以防止这种情况的发生。\n3提高网站安全性：通过防盗链，可以防止未经授权的网站获取你的网站资源，从而提高你的网站安全性。\n4保护用户隐私：如果用户上传的图片被其他网站盗链，那么用户的隐私信息就可能被泄露，防盗链可以保护用户隐私不被泄露。"
+        },
+        {
+          "type": "heading",
+          "text": "②防盗链的使用"
+        },
+        {
+          "type": "text",
+          "text": "在需要防盗的页面机的子配置文件里的server模块下写入防盗链模块；"
+        },
+        {
+          "type": "code",
+          "text": "server {\n    listen       80;\n    server_name  localhost;\n    location / {\n        root   /usr/share/nginx/html;\n        index  index.html index.htm;\n\n        valid_referers none blocked www.jd.com;  #允许这些访问\n                if ($invalid_referer) {\n                   return 403;\n                }\n        }\n}"
+        },
+        {
+          "type": "heading",
+          "text": "黑白名单的相关配置"
+        },
+        {
+          "type": "text",
+          "text": "遵循的是从大到小的规则"
+        },
+        {
+          "type": "text",
+          "text": "在Nginx中，可以使用allow和deny指令来控制流量，对特定的客户端进行允许或拒绝访问。这些指令通常用于基于IP地址或域名的访问控制。"
+        },
+        {
+          "type": "text",
+          "text": "allow指令用于指定允许访问的客户端IP地址或域名，而deny指令用于指定拒绝访问的客户端IP地址或域名。这些指令可以出现在Nginx配置文件中的不同位置，例如在http、server或location块内。"
+        },
+        {
+          "type": "code",
+          "text": "server {\n        listen 80;\n        server_name localhost;\n        location ~ ^/admin {\n                root /home/www/html;\n                index index.html index.hml;\n                deny 192.0.2.14;\n                allow all;\n                #deny 192.0.2.14;\n        }\n}\n#需要注意:\n如果先允许访问，在定义拒绝访问。那么拒绝访问不生效。"
+        },
+        {
+          "type": "text",
+          "text": "需要注意的是，使用allow和deny指令时，它们的顺序很重要。Nginx会按照这些指令在配置文件中出现的顺序进行匹配，一旦找到匹配项，就会执行相应的操作。因此，建议根据实际需要进行合理的排序和组合。"
+        },
+        {
+          "type": "heading",
+          "text": "nginx的会话保持"
+        },
+        {
+          "type": "text",
+          "text": "会话保持的作用：为了确保与某个用户的所有请求能够由一台服务器进行处理"
+        },
+        {
+          "type": "text",
+          "text": "使用第三方模块nginx-sticky-module-ng，使用ip_hash、url_hash"
+        },
+        {
+          "type": "heading",
+          "text": "nginx怎么做反向代理"
+        },
+        {
+          "type": "text",
+          "text": "+ 提高访问速度：反向代理服务器可以缓存目标主机返回的数据，当下一次客户再访问相同的站点数据时，会直接从代理服务器的硬盘中读取，避免了重复获取资源的时间，从而提高了访问速度。\n+ 保护Web服务器：反向代理服务器可以保护Web服务器免受已知漏洞的影响，因为请求不会直接到达Web服务器。\n+ 负载均衡：反向代理服务器可以充当负载均衡器，解决网站同时处理大量请求的问题，使Web服务器能够更好地处理请求，并提高系统的性能。"
+        },
+        {
+          "type": "text",
+          "text": "Nginx 需要配置文件里面定义，如果后端地址比较多，需要用upstream 模块定义后端服务器地址池，然后再server模块中，定义location模块，用Proxy_pass 转发到此地址池。这样的效果，其实还起到了七层负载均衡的作用。其实还起到了反向代理的作用。"
+        },
+        {
+          "type": "heading",
+          "text": "nginx怎么做七层负载均衡 （=反向代理）"
+        },
+        {
+          "type": "text",
+          "text": "Nginx 需要配置文件里面定义，如果后端地址比较多，需要用upstream 模块定义后端服务器地址池，然后再server模块中，定义location模块，用Proxy_pass 转发到此地址池。这样的效果，其实还起到了反向代理的作用。"
+        },
+        {
+          "type": "heading",
+          "text": "4层"
+        },
+        {
+          "type": "text",
+          "text": "stream嵌套upstream"
+        },
+        {
+          "type": "heading",
+          "text": "为什么选择nginx"
+        },
+        {
+          "type": "text",
+          "text": "Nginx 是一个高性能的 Web 和反向代理服务器, 它具有有很多非常优越的特性:"
+        },
+        {
+          "type": "text",
+          "text": "单机环境下参考服务器配置。 并发连接数在7000+ -8000左右。 集群模式20000+"
+        },
+        {
+          "type": "text",
+          "text": "作为 Web 服务器：相比 Apache，Nginx 使用更少的资源，支持更多的并发连接，体现更高的效率，这点使 Nginx 尤其受到虚拟主机提供商的欢迎。能够支持高达 50,000 个并发连接数的响应。"
+        },
+        {
+          "type": "text",
+          "text": "作为负载均衡服务器：Nginx 既可以在内部直接支持 Rails 和 PHP，也可以支持作为 HTTP代理服务器 对外进行服务。Nginx 用 C 编写, 不论是系统资源开销还是 CPU 使用效率都比 Perl要好的多。"
+        },
+        {
+          "type": "text",
+          "text": "作为邮件代理服务器: Nginx 同时也是一个非常优秀的邮件代理服务器（最早开发这个产品的目的之一也是作为邮件代理服务器），Last.fm 描述了成功并且美妙的使用经验。"
+        },
+        {
+          "type": "text",
+          "text": "Nginx 安装非常的简单，配置文件 非常简洁（还能够支持perl语法），Bugs非常少的服务器: Nginx 启动特别容易，并且几乎可以做到7*24不间断运行，即使运行数个月也不需要重新启动。你还能够在 不间断服务的情况下进行软件版本的升级。"
+        },
+        {
+          "type": "heading",
+          "text": "介绍一下nginx"
+        },
+        {
+          "type": "text",
+          "text": "nginx是一款高性能，高并发，低消耗的web服务器和反向代理服务器，同时也是邮箱服务，他还是一款负载均衡软件 可以同时做七层和四层的负载均衡，Nginx对静态页面的解析非常好 但是解析动态页面就比较鸡肋，它的功能十分强大和丰富，比如像会话保持，防盗链，访问流量控制，地址重写等，        的启动特别容易,并且几乎可以做到7*24不间断运行，即使运行数个月也不需要重新启动。还能够在不间断服务的情况下，对软件版本进行进行升级。"
+        },
+        {
+          "type": "heading",
+          "text": "nginx负载均衡"
+        },
+        {
+          "type": "text",
+          "text": "我们增加服务器的数量，然后将请求分发到各个服务器上，将原先请求集中到单个服务器上的情况改为将请求分发到多个服务器上，将负载分发到不同的服务器，也就是我们所说的负载均衡,"
+        },
+        {
+          "type": "heading",
+          "text": "做负载均衡、权重"
+        },
+        {
+          "type": "text",
+          "text": "负载均衡用的nginx，定义Upstream地址池，然后在server模块中，用proxy_pass转发到地址池中。"
+        },
+        {
+          "type": "text",
+          "text": "nginx权重"
+        },
+        {
+          "type": "text",
+          "text": "权重  weight=3"
+        },
+        {
+          "type": "code",
+          "text": "max_fails：表示在多少次请求失败后，将该后端服务器标记为不可用状态，默认值为1。\nfail_timeout：表示在多少秒内，如果有多少个请求失败，就将该后端服务器标记为不可用状态，默认值为10秒。\nbackup：表示该后端服务器为备用服务器，在其他所有服务器都不可用时才会使用该服务器。\ndown：表示该后端服务器已经不可用，Nginx不会将请求转发到该服务器。"
+        },
+        {
+          "type": "heading",
+          "text": "负载均衡算法"
+        },
+        {
+          "type": "text",
+          "text": "upstream 支持4种负载均衡调度算法："
+        },
+        {
+          "type": "text",
+          "text": "A、轮询(默认):每个请求按时间顺序逐一分配到不同的后端服务器；"
+        },
+        {
+          "type": "text",
+          "text": "B、ip_hash:每个请求按访问IP的hash结果分配，同一个IP客户端固定访问一个后端服务器。可以保证来自同一ip的请求被打到固定的机器上，可以解决session问题；"
+        },
+        {
+          "type": "text",
+          "text": "C、url_hash:按访问url的hash结果来分配请求，使每个url定向到同一个后端服务器。后台服务器为缓存的时候效率；"
+        },
+        {
+          "type": "text",
+          "text": "D、fair:这是比上面两个更加智能的负载均衡算法。此种算法可以依据页面大小和加载时间长短智能地进行负载均衡，也就是根据后端服务器的响应时间来分配请求，响应时间短的优先分配。Nginx本身是不支持 fair的，如果需要使用这种调度算法，必须下载Nginx的 upstream_fair模块；"
+        },
+        {
+          "type": "heading",
+          "text": "动静分离"
+        },
+        {
+          "type": "text",
+          "text": "为了加快网站的解析速度，可以把动态页面和静态页面由不同的服务器来解析，加快解析速度。降低原来美个服务器的压力。"
+        },
+        {
+          "type": "heading",
+          "text": "apache和nginx的区别"
+        },
+        {
+          "type": "text",
+          "text": "1、处理请求的方式：Apache使用多线程模型来处理请求，每个连接都会创建一个新的线程。而Nginx使用事件驱动的架构，它采用异步非阻塞的方式处理请求，可以高效地处理大量连接。"
+        },
+        {
+          "type": "text",
+          "text": "2、资源消耗：由于Nginx的事件驱动架构，它通常比Apache消耗更少的内存和CPU资源，能够处理更多的并发请求。"
+        },
+        {
+          "type": "text",
+          "text": "3、配置和扩展性：Apache的配置文件相对复杂，需要较多的配置和优化才能达到最佳性能。Nginx的配置相对简单，而且支持动态模块加载，可以通过插件扩展其功能。"
+        },
+        {
+          "type": "text",
+          "text": "4、 功能特性：Apache拥有丰富的模块和功能特性，适用于复杂的Web应用场景"
+        },
+        {
+          "type": "text",
+          "text": "Nginx则专注于高性能的静态文件服务和反向代理，适用于处理大量并发连接的场景。"
+        },
+        {
+          "type": "text",
+          "text": "5、 总的来说，Apache适用于复杂的Web应用，而Nginx适用于高并发的静态文件服务和反向代理。选择哪种Web服务器取决于具体的应用场景和性能需求。"
+        },
+        {
+          "type": "heading",
+          "text": "Nginx是一个高性能的...，也有缺点"
+        },
+        {
+          "type": "text",
+          "text": "1. 动态内容处理能力较弱：相对于Apache，Nginx在处理动态内容（如PHP、Python等）方面的能力较弱。虽然Nginx可以通过FastCGI等方式处理动态内容，但相比Apache并不那么灵活和全面。"
+        },
+        {
+          "type": "text",
+          "text": "2. 学习曲线较陡：相对于一些传统的Web服务器，Nginx的配置语法和特性可能对一些用户来说比较陌生，需要花费一些时间来学习和适应。"
+        },
+        {
+          "type": "text",
+          "text": "3. 缺乏内置的处理模块：Nginx的功能相对较为简单，它缺乏一些内置的处理模块，需要依赖第三方模块来实现一些高级功能，这可能增加了一些复杂性和不确定性。"
+        },
+        {
+          "type": "text",
+          "text": "4. 不适用于所有场景：尽管Nginx在处理高并发静态内容方面表现出色，但它并不适用于所有的应用场景，特别是一些需要复杂动态内容处理和模块支持的场景。"
+        },
+        {
+          "type": "text",
+          "text": "尽管存在这些缺点，但Nginx仍然是一个非常优秀的Web服务器和反向代理软件，特别适用于高并发、静态内容服务和反向代理等场景。选择是否使用Nginx还是取决于具体的应用需求和场景。"
+        },
+        {
+          "type": "heading",
+          "text": "一个请求到来了，nginx使用epoll接收请求的过程是怎样的?"
+        },
+        {
+          "type": "text",
+          "text": "ngnix会有很多连接进来， epoll会把他们都监视起来，然后像拨开关一样，谁有数据就拨向谁，然后调用相应的代码处理。"
+        },
+        {
+          "type": "text",
+          "text": "● epoll."
+        },
+        {
+          "type": "text",
+          "text": "epoll 可以说是I/O 多路复用最新的一个实现，epoll 修复了select/poll绝大部分问题, 比如："
+        },
+        {
+          "type": "text",
+          "text": "• epoll 线程安全的。"
+        },
+        {
+          "type": "text",
+          "text": "• epoll 告诉你具体哪个sock有数据，你不用自己去找   、"
+        },
+        {
+          "type": "heading",
+          "text": "异步，非阻塞是什么"
+        },
+        {
+          "type": "text",
+          "text": "有一个master进程，2个work进程"
+        },
+        {
+          "type": "text",
+          "text": "每进来一个request，会有一个work进程去处理。但不是全程处理，处理到可能发生阻塞的地方，比如向后端服务器转发request，并等待请求返回。那么，这个处理的work不会这么一直等着，他会在发送完请求之后，注册一个事件：“如果upstream返回了，告诉我一声，我在接着干”。于是他就休息去了。这就是异步。此时，如果再有request进来，他就可以很快再按这种方式处理。这就是非阻塞和io多路复用。儿一旦上游服务器返回了，就会触发这个事件，work才会来接手，这个request才会接着往下走。这就是异步回调"
+        },
+        {
+          "type": "heading",
+          "text": "正向代理"
+        },
+        {
+          "type": "text",
+          "text": "在客户端（浏览器）配置代理服务器，通过代理服务器进行互联网访问。"
+        },
+        {
+          "type": "heading",
+          "text": "反向代理"
+        },
+        {
+          "type": "text",
+          "text": "客户端对代理是无感知的，因为客户端不需要任何配置就可以访问，我们只需要将请求发送到反向代理服务器，由反向代理服务器去选择目标服务器获取数据后，在返回给客户端，此时反向代理服务器和目标服务器对外就是一个服务器，暴露的是代理服务器地址，隐藏了真实服务器IP地址。"
+        },
+        {
+          "type": "text",
+          "text": "区别就是"
+        },
+        {
+          "type": "text",
+          "text": "正向代理的过程隐藏了真实的客户端，服务器不知道真正的客户端是谁"
+        },
+        {
+          "type": "text",
+          "text": "反向代理的过程隐藏了真实的服务器，客户端不知道服务器是谁"
+        },
+        {
+          "type": "text",
+          "text": "四层模块的关键字：stream嵌套  →stream"
+        },
+        {
+          "type": "heading",
+          "text": "HTTP状态码"
+        },
+        {
+          "type": "text",
+          "text": "HTTP状态码的英文为HTTP Status Code。"
+        },
+        {
+          "type": "text",
+          "text": "下面是常见的HTTP状态码："
+        },
+        {
+          "type": "text",
+          "text": "+ 200 - 请求成功\n+ 301 - 资源（网页等）被永久转移到其它URL（url和内容全部重定向）\n+ 302-临时重定向（只把内容重定向过来）\n+ 304  未改变\n+ 401-开启密码验证\n+ 403 权限问题\n+ 404 - 请求的资源（网页等）不存在\n+ 500 - 内部服务器错误，一般是因为开启了防火墙\n+ 502 网关错误\n+ 503 web服务承载能力不够\n+ 504-网关超时"
+        },
+        {
+          "type": "text",
+          "text": "401 - Unauthorized"
+        },
+        {
+          "type": "text",
+          "text": "原因：您的web服务器开启了密码验证，客户端在请求的时候需要填入用户名和密码，只有输入正确的用户名和密码才能正常访问。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、输入正确的用户名和密码；\n2、关闭web服务器的密码验证功能。"
+        },
+        {
+          "type": "text",
+          "text": "403 - Forbidden"
+        },
+        {
+          "type": "text",
+          "text": "原因：禁止访问，请求是合法的，但是却因为服务器配置规则而拒绝响应客户端请求，此类问题一般为服务器或服务权限配置不当导致。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、确保主页文件存在，如index.php或index.html；\n2、确保web服务器运行用户和站点的目录权限一致，比如你的nginx运行用户为www，你需要确保你的站点目录的所有者为www。"
+        },
+        {
+          "type": "text",
+          "text": "404 - Not Found"
+        },
+        {
+          "type": "text",
+          "text": "原因：服务器找不到客户端请求的指定页面，可能是请求了一个服务器上不存在的资源导致的，也有可能是服务器上的该文件被删除。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、确保输入的是正确的url；\n2、确保你请求的文件在服务器上是真实存在的；\n3、如果你的云服务器配置了数据盘，且站点目录在数据盘中，这时候你需要检查数据盘是否被正确挂载或者是否到期被释放掉了。"
+        },
+        {
+          "type": "text",
+          "text": "500 - Internal Server Error"
+        },
+        {
+          "type": "text",
+          "text": "原因：内部服务器错误，服务器遇到了意料不到的错误，不能完成客户的请求。一般为服务器的配置或内部程序的问题。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、此时可能是服务器资源占用过高，你需要查看一下服务器占用率，必要时清理内存或者重启服务器；\n2、文件权限问题，确保你的服务器程序文件权限为755；\n3、检查基础服务是否运行，如果您用的是LNMP架构，则需要检查php-fpm和mysql是否正常运行。"
+        },
+        {
+          "type": "text",
+          "text": "502 - Bad Gateway"
+        },
+        {
+          "type": "text",
+          "text": "原因：坏的网关，一般是服务器作为代理服务器请求后端的服务器时，后端的服务不可用或没有完成响应给网关服务器，一般为反向代理服务器后端的服务器节点出现故障。\n解决方法：\n1、检查代理服务器后端的服务器是否正常运行，以及后端服务器上的服务是否正常运行。"
+        },
+        {
+          "type": "text",
+          "text": "503 - Service Unavailable"
+        },
+        {
+          "type": "text",
+          "text": "原因：服务当前不可用，可能是因为服务器超载或停机维护导致，或者是反向代理服务器后面没有可以提供服务的节点。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、服务器供应商可能正在维护或者暂停服务，你可以联系一下服务器供应商；\n2、还有可能就是服务器的cpu或内存占用过高，需要清理一下资源，必要时重启服务器。"
+        },
+        {
+          "type": "text",
+          "text": "504 - Gateway Timeout"
+        },
+        {
+          "type": "text",
+          "text": "原因：网关超时，一般是网关代理服务器请求后端服务器或者cdn请求源站服务器时，服务器没有在特定的时间内处理并响应请求，一般为服务器过载，没有在指定时间内返回数据。"
+        },
+        {
+          "type": "text",
+          "text": "解决方法：\n1、对服务器性能参数进行相关调整，包括php参数调整，数据库参数调整，web服务器参数调整；\n2、必要时可以选择升级服务器配置。"
+        },
+        {
+          "type": "heading",
+          "text": "Nginx 系统优化"
+        },
+        {
+          "type": "text",
+          "text": "1. 调整worker_processes参数：根据服务器的CPU核心数和负载情况，适当调整worker_processes参数，以充分利用服务器资源。"
+        },
+        {
+          "type": "text",
+          "text": "1.19版本之后可  以auto 自动"
+        },
+        {
+          "type": "text",
+          "text": "2. 调整worker_connections参数：根据服务器的并发连接数需求，适当调整worker_connections参数，以提高并发处理能力。"
+        },
+        {
+          "type": "text",
+          "text": "worker_rlimit_nofile 65535; #进程限制"
+        },
+        {
+          "type": "text",
+          "text": "ulimit -n  查看当前系统的限制后再改这个限制"
+        },
+        {
+          "type": "text",
+          "text": "3. 合理配置缓存：使用nginx内置的缓存功能，合理配置缓存大小和缓存时间，以提高网站性能和减轻后端服务器压力。"
+        },
+        {
+          "type": "text",
+          "text": "4. 启用gzip压缩：启用gzip压缩功能，可以减小传输数据大小，提高网站加载速度。"
+        },
+        {
+          "type": "text",
+          "text": "配置文件里打开  gzip on"
+        },
+        {
+          "type": "text",
+          "text": "5. 使用keepalive连接：启用keepalive连接，可以减少TCP连接的建立和断开，提高性能。"
+        },
+        {
+          "type": "text",
+          "text": "6. 合理配置日志：根据实际需求，合理配置nginx的访问日志和错误日志，以便监控和排查问题。"
+        },
+        {
+          "type": "text",
+          "text": "7. 使用高效的存储设备：如果是静态资源服务器，可以考虑使用高速的存储设备，如SSD，以提高读取速度。"
+        },
+        {
+          "type": "text",
+          "text": "8. 使用反向代理缓存：对于动态内容，可以使用反向代理缓存，减轻后端服务器压力，提高性能。"
+        },
+        {
+          "type": "text",
+          "text": "9. 定期更新nginx版本：定期更新nginx版本，以获得最新的性能优化和安全补丁。"
+        },
+        {
+          "type": "text",
+          "text": "10. 使用性能分析工具：使用性能分析工具对nginx进行性能分析，找出性能瓶颈并进行优化。"
+        },
+        {
+          "type": "heading",
+          "text": "Nginx 中的 master&workers"
+        },
+        {
+          "type": "text",
+          "text": "Nginx启动后，是由两个进程组成的。master（管理者）和worker（工作者）。"
+        },
+        {
+          "type": "text",
+          "text": "一个Nginx只有一个master，但可以有多个worker"
+        },
+        {
+          "type": "heading",
+          "text": "http介绍"
+        },
+        {
+          "type": "text",
+          "text": "http协议是一款超文本传输协议，是用于从万维网服务器传输超文本到本地浏览器的传送协议"
+        },
+        {
+          "type": "heading",
+          "text": "http响应由什么组成"
+        },
+        {
+          "type": "text",
+          "text": "HTTP响应也由四个部分组成，分别是：状态行、消息报头、空行和响应正文"
+        },
+        {
+          "type": "heading",
+          "text": "http的工作原理是什么"
+        },
+        {
+          "type": "text",
+          "text": "http协议他是工作与客户端-服务端的架构上。浏览器作为http客户端通过URL向http服务端 就是web服务器发送所有请求Shell编程"
+        },
+        {
+          "type": "heading",
+          "text": "HTTPS的协议以及介绍"
+        },
+        {
+          "type": "text",
+          "text": "HTTPS协议是由SSL+HTTP协议构建的可进行加密传输、身份认证的网络协议，比http协议安全。"
+        },
+        {
+          "type": "text",
+          "text": "HTTPS协议的端口号是443，它和http协议一样，都是互联网上应用最广泛的一种网络协议。以安全为目标的http通道，在http的基础上通过传输加密和身份认证保证了传输过程的安全性。"
+        },
+        {
+          "type": "heading",
+          "text": "为什么使用https"
+        },
+        {
+          "type": "text",
+          "text": "提高数据加密性：HTTPS协议使用对称加密+非对称加密的模式，这种混合加密的模式，充分利用两方的优势，让网站的数据能够在传输过程中不被破解，同时提高数据的解密效率。"
+        },
+        {
+          "type": "text",
+          "text": "1. 确保数据完整：在网站数据传输的过程中，数据会经过多个中间节点，极有可能被篡改信息。利用HTTPS协议中的数字签名，通过数字签名我们可以确认数据的发送方、确保数据的完整性，检验数据是否被篡改。\n2. 解决身份认证难题：攻击者会通伪造域名来接收目标网站的信息，这就会导致网站信息泄露。\n3. 保证用户数据的私密性：搜集用户的敏感信息，比如信用卡号、电话号码或电子邮件地址，通过使用HTTPS加密传输，你可以确保这些数据在传输过程中得到保护。\n4. 提高搜索引擎排名：搜索引擎已经开始更认真地考虑是否将HTTPS作为一个排名信号。使用HTTPS可以提高你的网站在搜索引擎中的排名。\n5. 建立信任：当用户访问由HTTPS保护的网站时，他们会看到一个绿色的锁定图标，这表明这个网站是安全的。这有助于建立用户对你网站的信任"
+        },
+        {
+          "type": "heading",
+          "text": "Http和Https的区别"
+        },
+        {
+          "type": "text",
+          "text": "1.安全性不同，Http是超文本传输协议，信息是明文传输，Https则是具有安全性的SSL加密传输协议."
+        },
+        {
+          "type": "text",
+          "text": "2.响应速度不同，http比https的响应速度更快"
+        },
+        {
+          "type": "text",
+          "text": "3.端口不同http默认访问80端口，https是443端口"
+        },
+        {
+          "type": "text",
+          "text": "4.消耗资源不同，http\ts是构建在SSL之上的http协议，所以https会消耗更多的服务器资源"
+        },
+        {
+          "type": "text",
+          "text": "5.费用不同，https需要购买ssl安全证书，会产生一定的费用"
+        },
+        {
+          "type": "heading",
+          "text": "Nginx、Apache 和 Tomcat 的主要区别如下："
+        },
+        {
+          "type": "text",
+          "text": "+  类型： \n- Nginx 是Web服务器，用于静态文件服务和反向代理。\n- Apache 是全功能Web服务器，支持动静分离。\n- Tomcat 是应用服务器，专门运行Java Web应用。\n+  架构： \n- Nginx 基于事件驱动，高性能低消耗。\n- Apache 采用线程模型，性能次于Nginx。\n- Tomcat 使用线程池处理请求。\n+  性能： \n- Nginx 性能最高，支持几万并发。\n- Apache 性能第二，支持几千并发。\n- Tomcat 性能在Apache和Nginx之间。\n+  功能： \n- Nginx 适合静态文件和负载均衡。\n- Apache 功能最全，支持多种web服务器功能。\n- Tomcat 只负责运行Java应用，不处理静态资源。"
+        },
+        {
+          "type": "heading",
+          "text": "总体来说："
+        },
+        {
+          "type": "text",
+          "text": "+ Nginx 用于静态资源和负载均衡\n+ Apache 功能全面，可选择\n+ Tomcat 专注运行Java应用"
+        }
+      ]
+    },
+    {
+      "slug": "tomcat",
+      "title": "Tomcat 服务",
+      "summary": "Java 应用部署、并发与运行参数",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Tomcat和Apache服务器有什么区别？"
+        },
+        {
+          "type": "text",
+          "text": "Apache是一个通用的Web服务器，而Tomcat是一个专门用于运行Java Servlet和JSP的Servlet容器。Apache可以处理静态内容和动态内容，而Tomcat主要用于处理动态内容。"
+        },
+        {
+          "type": "heading",
+          "text": "war包和jar包的区别"
+        },
+        {
+          "type": "text",
+          "text": "WAR（Web Application Archive）包和JAR（Java Archive）包是两种常见的 Java 应用程序打包格式，它们之间有一些区别："
+        },
+        {
+          "type": "text",
+          "text": "1. WAR 包：\n+ WAR 包是用于部署 Web 应用程序的压缩文件格式，通常包含 Web 应用程序的所有资源，如 HTML、JSP、Servlet、CSS、JavaScript 文件等。\n+ WAR 包可以包含 WEB-INF 目录，其中包含 web.xml 部署描述符以及其他配置文件。\n+ WAR 包通常用于部署 Web 应用程序到 Java EE 容器（如 Tomcat、Jetty、WebLogic 等）中。"
+        },
+        {
+          "type": "text",
+          "text": "2. JAR 包：\n+ JAR 包是 Java 应用程序的标准打包格式，用于打包 Java 类文件、资源文件、库文件等。\n+ JAR 包通常用于打包独立的 Java 应用程序或 Java 库。\n+ JAR 包可以包含 MANIFEST.MF 文件，用于指定应用程序的入口点等信息。"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，WAR 包主要用于打包和部署 Web 应用程序，而 JAR 包主要用于打包和发布独立的 Java 应用程序或库。"
+        },
+        {
+          "type": "heading",
+          "text": "Tomcat和Nginx都是Web服务器，但它们的职责和功能有所不同："
+        },
+        {
+          "type": "text",
+          "text": ":::info\n1.Tomcat是Java Web应用服务器，支持JSP和Servlet等Java Web开发技术；而Nginx是高性能的HTTP和反向代理服务器。"
+        },
+        {
+          "type": "text",
+          "text": "2.Tomcat支持Java应用程序的部署和管理，提供服务端的动态网页内容生成、数据库交互等Java Web应用相关功能；而Nginx则更多地是通过负载均衡和缓存技术来提高Web服务器的性能，实现高并发访问。"
+        },
+        {
+          "type": "text",
+          "text": "3.Tomcat可以独立作为Web服务器运行，也可以集成在其他Web服务器中；而Nginx通常被用作反向代理服务器，将客户端请求转发到内部的Web服务器或应用服务器上，并对响应进行处理后再返回给客户端。"
+        },
+        {
+          "type": "text",
+          "text": "4.总之，虽然两者都是Web服务器，但Tomcat更专注于Java Web应用程序的部署和管理，而Nginx则更专于负载均衡和反向代理等性能优化方面。"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "heading",
+          "text": "Tomcat的部署方式有哪些？"
+        },
+        {
+          "type": "text",
+          "text": "tomcat可以通过war包（Web Application Archive）部署，将war包放置在Tomcat的webapps目录下，Tomcat会自动解压并部署应用。                                                                                        也可以通过在conf/server.xml文件中配置Context来手动部署应用。（不常用）"
+        },
+        {
+          "type": "heading",
+          "text": "1.直接将项目放到webapps目录下即可"
+        },
+        {
+          "type": "text",
+          "text": "简化部署：将项目打成一个war包，再将war包放置到webapps目录下，war包会自动解压缩。"
+        },
+        {
+          "type": "text",
+          "text": "启动Tomcat直接就可以访问了。"
+        },
+        {
+          "type": "heading",
+          "text": "Tomcat的缺省端口是多少，怎么修改"
+        },
+        {
+          "type": "heading",
+          "text": "tomcat的日志类型"
+        },
+        {
+          "type": "text",
+          "text": ":::info\n1. 访问日志（Access Logs）：记录所有进入 Tomcat 服务器的 HTTP 请求。这些日志包含有关请求的详细信息，如客户端 IP 地址、请求的时间戳、请求方法、请求的 URL、HTTP 状态码等。\n2. 错误日志（Error Logs）：记录在处理请求过程中发生的错误和异常。这些日志包含有关错误的详细信息，如错误的时间戳、错误类型、异常堆栈跟踪等。\n3. Catalina 日志（Catalina Logs）：记录 Tomcat 服务器的启动、关闭以及关键组件（如 Servlet、过滤器等）的初始化和销毁过程。这些日志提供有关服务器运行状态的信息。\n4. 安全日志（Security Logs）：记录与安全相关的事件和活动，如用户认证、授权失败等。这些日志帮助管理员监视和审计服务器的安全性。\n5. 应用程序日志（Application Logs）：这些日志由部署在 Tomcat 上的应用程序生成，用于记录应用程序自身的日志信息。应用程序日志可以包括调试信息、业务日志、应用程序错误等。"
+        },
+        {
+          "type": "text",
+          "text": ":::"
+        },
+        {
+          "type": "heading",
+          "text": "Tomcat的目录结构"
+        },
+        {
+          "type": "text",
+          "text": "/bin：存放用于启动和暂停Tomcat的脚本"
+        },
+        {
+          "type": "text",
+          "text": "/conf：存放Tomcat的配置文件"
+        },
+        {
+          "type": "text",
+          "text": "/lib：存放Tomcat服务器需要的各种jar包"
+        },
+        {
+          "type": "text",
+          "text": "/logs：存放Tomcat的日志文件"
+        },
+        {
+          "type": "text",
+          "text": "/temp：Tomcat运行时用于存放临时文件"
+        },
+        {
+          "type": "text",
+          "text": "/webapps：web应用的发布目录   ROOT下"
+        },
+        {
+          "type": "text",
+          "text": "/work：Tomcat把有jsp生成Servlet防御此目录下"
+        },
+        {
+          "type": "heading",
+          "text": "tomcat的主目录介绍？"
+        },
+        {
+          "type": "text",
+          "text": "tomcat的主目录：bin目录存放二进制命令的"
+        },
+        {
+          "type": "text",
+          "text": "conf存放配置文件server.xml,"
+        },
+        {
+          "type": "text",
+          "text": "logs是日志存放，"
+        },
+        {
+          "type": "text",
+          "text": "webapps是网站的默认发布目录，"
+        },
+        {
+          "type": "text",
+          "text": "部署tomcat：jdk1.8+tomcat8.0+mysql5.7+项目jspgou商城+nginx负载均衡"
+        },
+        {
+          "type": "heading",
+          "text": "负载均衡："
+        },
+        {
+          "type": "text",
+          "text": "反向代理和负载均衡  这是"
+        },
+        {
+          "type": "text",
+          "text": "nginx（定义地址池） +tomcat   多实例"
+        },
+        {
+          "type": "heading",
+          "text": "tomcat端口作用"
+        },
+        {
+          "type": "text",
+          "text": "8005：这个端口负责监听关闭Tomcat的请求"
+        },
+        {
+          "type": "text",
+          "text": "8009: 与其他服务通信接口，接受其他服务器转发过来的请求"
+        },
+        {
+          "type": "text",
+          "text": "8080: 建立http连接，外部访问用。可以修改"
+        },
+        {
+          "type": "heading",
+          "text": "tomcat如何优化："
+        },
+        {
+          "type": "text",
+          "text": "改Tomcat最大线程连接数"
+        },
+        {
+          "type": "text",
+          "text": "Tomcat内存优化,启动时告诉JVM我要多大内存"
+        },
+        {
+          "type": "text",
+          "text": "并发优化:在TOMCAT_HOME/bin/catalina.sh增加如下语句，Xss，设置每个线程的大小即栈的大小"
+        },
+        {
+          "type": "text",
+          "text": "JAVA_OPTS=\"-Xms1024m-Xmx1024m-Xss1024K-XX:PermSize=64m-XX:MaxPermSize=128m\""
+        },
+        {
+          "type": "text",
+          "text": "（1）安全方面的优化：  "
+        },
+        {
+          "type": "text",
+          "text": "降权启动，防止不法分子通过tomcat获得root权限  使用普通用户  防止挖矿病毒等进入"
+        },
+        {
+          "type": "text",
+          "text": "修改端口号：修改tomcat配置文件server.xml中的http连接器端口号，防止黑客攻击。"
+        },
+        {
+          "type": "text",
+          "text": "配置防火墙：在服务器上配置防火墙，4限制访问Tomcat的IP地址和端口，以提高安全性。"
+        },
+        {
+          "type": "text",
+          "text": "配置日志记录：启用Tomcat的日志记录功能，记录访问日志和错误日志，以便及时发现和处理安全问题。"
+        },
+        {
+          "type": "text",
+          "text": "定期更新密码：定期更改Tomcat管理界面的密码，以防止密码泄露。"
+        },
+        {
+          "type": "text",
+          "text": "配置访问控制：使用Tomcat提供的访问控制功能，限制访问Tomcat的用户和IP地址，以防止未经授权的访问。"
+        },
+        {
+          "type": "text",
+          "text": "隐藏版本号："
+        },
+        {
+          "type": "text",
+          "text": "2）Tomcat性能优化 "
+        },
+        {
+          "type": "text",
+          "text": "上策：优化代码"
+        },
+        {
+          "type": "text",
+          "text": "中策：调整JVM参数：通过调整Tomcat的JVM参数，例如堆大小、垃圾回收策略、线程栈大小等，可以提升Tomcat的性能。"
+        },
+        {
+          "type": "text",
+          "text": "下策：加足够大的内存"
+        },
+        {
+          "type": "text",
+          "text": "1.增大tomcat运行内存"
+        },
+        {
+          "type": "text",
+          "text": "2.利用缓存和压缩"
+        },
+        {
+          "type": "text",
+          "text": "3.组建tomcat集群"
+        },
+        {
+          "type": "text",
+          "text": "下下策：每天0点定时重启tomcat"
+        },
+        {
+          "type": "text",
+          "text": "tomcat不能轻易重启"
+        },
+        {
+          "type": "heading",
+          "text": "服务无响应"
+        },
+        {
+          "type": "text",
+          "text": "进程存在并不能证明请求能够正常完成。结合访问日志、线程状态、内存回收时间与依赖响应时间判断阻塞位置。"
+        },
+        {
+          "type": "heading",
+          "text": "新生代、老年代、持久代"
+        },
+        {
+          "type": "text",
+          "text": "新生代：类在这里产生和应用，最后被垃圾回收，所有的类在伊甸区被新生出来，当伊甸区满了之后，GC会对该区不用的对象进行销毁，剩余有用的转到幸存区"
+        },
+        {
+          "type": "text",
+          "text": "老年代：用于存放生命周期比较长的对象"
+        },
+        {
+          "type": "text",
+          "text": "永久代：存放JDK自带的class、interface"
+        }
+      ]
+    },
+    {
+      "slug": "firewall",
+      "title": "iptables 与防火墙",
+      "summary": "规则链、规则持久化与防火墙类型",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "查看当前的防火墙规则：         iptables -L\n清除当前所有的防火墙规则：     iptables -F\n保存当前的iptables规则：      iptables-save > /etc/iptables/rules.v4\n使用iptables禁止制定IP访问：  iptables -A INPUT -s <IP地址> -j DROP"
+        },
+        {
+          "type": "text",
+          "text": "每个规则表中包含多个数据链："
+        },
+        {
+          "type": "text",
+          "text": "1.INPUT（入站数据过滤）。"
+        },
+        {
+          "type": "text",
+          "text": "2.OUTPUT（出站数据过滤）。"
+        },
+        {
+          "type": "text",
+          "text": "3.FORWARD（转发数据过滤）。"
+        },
+        {
+          "type": "text",
+          "text": "4.PREROUTING（路由前过滤）和POSTROUTING（路由后过滤）。"
+        },
+        {
+          "type": "heading",
+          "text": "1、四表五链说一下"
+        },
+        {
+          "type": "text",
+          "text": "四表："
+        },
+        {
+          "type": "text",
+          "text": "row：（追踪）"
+        },
+        {
+          "type": "text",
+          "text": "mangle：（重新封装）"
+        },
+        {
+          "type": "text",
+          "text": "filter：（过滤用的）"
+        },
+        {
+          "type": "text",
+          "text": "nat：（网络地址转换）"
+        },
+        {
+          "type": "text",
+          "text": "五链："
+        },
+        {
+          "type": "text",
+          "text": "PREROUTING：（进路由前的包）  prerouting"
+        },
+        {
+          "type": "text",
+          "text": "INPUT：（过滤后的包） input"
+        },
+        {
+          "type": "text",
+          "text": "FARWARD：（转发） farward"
+        },
+        {
+          "type": "text",
+          "text": "OUTPUT：（转发后的包） output"
+        },
+        {
+          "type": "text",
+          "text": "POSTOUTING：（出路由后的包） postouting"
+        },
+        {
+          "type": "text",
+          "text": "9"
+        },
+        {
+          "type": "heading",
+          "text": "2、iptables和firewalld的区别99."
+        },
+        {
+          "type": "text",
+          "text": "firewalld默认是拒绝的，需要设置后才能放行。而iptables默认允许，需要拒绝的采取限制"
+        },
+        {
+          "type": "text",
+          "text": "1. iptables:\n+ iptables是Linux系统中传统的防火墙解决方案，它基于内核模块来实现网络数据包过滤和转发。\n+ 管理iptables需要使用iptables命令来手动配置规则，这些规则直接操作iptables内核模块。\n+ 当修改iptables规则时，需要使用\"iptables-save\"和\"iptables-restore\"命令来保存和恢复规则。\n+\n+ iptables：当修改了iptables规则后，需要使用\"iptables-restore\"命令来重新加载规则。\n+ firewalld：当修改了firewalld规则后，可以直接使用\"firewall-cmd --reload\"命令来重新加载规则。\n+"
+        },
+        {
+          "type": "text",
+          "text": "firewalld需要手动刷新才生效，firewalld-cmd --reload"
+        },
+        {
+          "type": "code",
+          "text": "1. 查看Firewalld防火墙规则：\nfirewall-cmd --list-all\n\n2. 查看指定zone的规则（如public、internal等）：\nfirewall-cmd --zone=public --list-all\n\n3. 查看指定服务的规则（如ssh、http等）：\nfirewall-cmd --list-services\n\n4. 查看指定端口的规则（如80/tcp、443/tcp等）：\nfirewall-cmd --list-ports\n\n以上命令可以帮助你在CentOS 7中查看Firewalld防火墙的规则，以便了解当前系统的网络安全配置情况。"
+        },
+        {
+          "type": "text",
+          "text": "firewalld使用区域和服务而不是链式规则"
+        },
+        {
+          "type": "text",
+          "text": "firewalld可以动态修改单条规则，动态管理规则集，运行更新规则而不破坏现有会话和连接，而iptables在修改了规则之后需要刷新才能生效"
+        },
+        {
+          "type": "text",
+          "text": "iptables的配置文件在/etc/sysconfig/iptables中，而firewalld的配置文件在/usr/lib/firewalld和/etc/firewalld中的各种xml文件中"
+        },
+        {
+          "type": "text",
+          "text": "iptables没有守护进程，并不能算是真正意义上的服务，而firewalld有守护进程"
+        },
+        {
+          "type": "text",
+          "text": "iptables通过控制端口来控制服务，而firewalld则是通过控制协议来控制端口"
+        },
+        {
+          "type": "heading",
+          "text": "市面上常见的安全设备类型以及价格"
+        },
+        {
+          "type": "code",
+          "text": "-L:列出一个链或所有链中的规则信息\n-n：以数字形式显示地址、端口等信息\n-v：以更详细的方式显示规则信息\n--line-numbers：查看规则时，显示规则的序号（方便之处，通过需要删除规则-D INPUT 1\n-F：清空所有的规则（-X是清理自定义的链，用的少；-Z清零规则序号）\n-D：删除链内指定序号（或内容）的一条规则\n-P：为指定的链设置默认规则\n-A：在链的末尾追加一条规则\n-I：在链的开头（或指定序号）插入一条规则\n-t: 指定表名，默认filter表\n\n默认查看规则:\n# iptables  -L\n以数字的形式显示ip和端口与协议\n# iptables -nL\n显示规则行号\n# iptables -nL --line\n清空规则：\n#iptables  -F\n清空单独的某一个链里面的规则\n#iptables  -F  链名\n保存规则：\n# service iptables save\n# iptables-save > /etc/sysconfig/iptables\n# iptables-restore < /etc/sysconfig/iptables"
+        },
+        {
+          "type": "heading",
+          "text": "防火墙？"
+        },
+        {
+          "type": "text",
+          "text": "防火墙，指由软件和硬件设备组合而成、在内部网和外部网之间、局域网与外网之间的保护屏障。"
+        },
+        {
+          "type": "text",
+          "text": "就像架起了一面墙，它能使网络之间建立起一个安全网关，从而保护内部网免受非法用户的侵入。"
+        },
+        {
+          "type": "heading",
+          "text": "硬件防火墙和软件防火墙有什么区别？"
+        },
+        {
+          "type": "text",
+          "text": "硬件防火墙，把“软件防火墙”嵌入在硬件中，把“防火墙程序”加入到芯片里面，由硬件执行这些功能，从而减少计算机或服务器的CPU负担。一般的“软件安全厂商”所提供的“硬件防火墙”，就是在“硬件服务器厂商”定制硬件，然后再把“Linux系统”与自己的软件系统结合嵌入。"
+        },
+        {
+          "type": "text",
+          "text": "软件防火墙，一般基于某个操作系统平台开发，直接在计算机上进行软件的安装和配置。由于客户之间操作系统的多样性，软件防火墙需要支持多种操作系统，如“Unix、Linux、SCO-Unix、Windows”等。"
+        },
+        {
+          "type": "text",
+          "text": "硬件防火墙，是通过硬件和软件的组合来达到隔离内外部网络的目的；"
+        },
+        {
+          "type": "text",
+          "text": "软件防火墙，是通过纯软件的的方式，实现隔离内外部网络的目的。"
+        }
+      ]
+    }
+  ]
+}

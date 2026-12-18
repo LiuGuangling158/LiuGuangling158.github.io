@@ -1,0 +1,808 @@
+{
+  "group": "集群与高可用",
+  "description": "调度、故障切换和虚拟化",
+  "docs": [
+    {
+      "slug": "cluster",
+      "title": "集群基础",
+      "summary": "集群类型、负载均衡与高可用",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "1 集群（cluster）技术是一种较新的技术，通过集群技术，可以在付出较低成本的情况下获得在性能、可靠性、灵活性方面的相对较高的收益，其任务调度则是集群系统中的核心技术。"
+        },
+        {
+          "type": "text",
+          "text": "集群组成后，可以利用多个计算机和组合进行海量请求处理（负载均衡），从而获得很高的处理效率，也可以用多个计算机做备份（高可用），使得任何一个机器坏了整个系统还是能正常运行。"
+        },
+        {
+          "type": "heading",
+          "text": "2、负载均衡集群技术"
+        },
+        {
+          "type": "text",
+          "text": "① 负载均衡（Load Balance）：负载均衡集群为企业需求提供了可解决容量问题的有效方案。负载均衡集群使负载可以在计算机集群中尽可能平均地分摊处理。"
+        },
+        {
+          "type": "text",
+          "text": "② 负载通常包括应用程序处理负载和网络流量负载,每个节点都可以承担一定的处理负载，并且可以实现处理负载在节点之间的动态分配，以实现负载均衡。"
+        },
+        {
+          "type": "heading",
+          "text": "3、负载均衡集群技术的实现"
+        },
+        {
+          "type": "text",
+          "text": "负载均衡技术类型：基于 4 层负载均衡技术和基于 7 层负载均衡技术"
+        },
+        {
+          "type": "text",
+          "text": "负载均衡实现方式：硬件负载均衡设备或者软件负载均衡"
+        },
+        {
+          "type": "text",
+          "text": "硬件负载均衡产品：F5  、深信服 、Radware"
+        },
+        {
+          "type": "text",
+          "text": "软件负载均衡产品： LVS（Linux Virtual Server）、 Haproxy、Nginx 、Ats（apache traffic server）"
+        },
+        {
+          "type": "heading",
+          "text": "4、实现效果如图"
+        },
+        {
+          "type": "heading",
+          "text": "5、负载均衡分类"
+        },
+        {
+          "type": "text",
+          "text": "我们先来看一张图，相信很多同学对这张图都不陌生，这是一张网络模型图，包含了 OSI 模型及 TCP/IP 模型，两个模型虽然有一点点区别，但主要的目的是一样的，模型图描述了通信是怎么进行的。它解决了实现有效通信所需要的所有过程，并将这些过程划分为逻辑上的层。层可以简单地理解成数据通信需要的步骤。"
+        },
+        {
+          "type": "text",
+          "text": "负载均衡根据所采用的设备对象（软/硬件负载均衡），应用的OSI网络层次（网络层次上的负载均衡），及应用的地理结构（本地/全局负载均衡）等来分类。下面着重介绍的是根据应用的 OSI 网络层次来分类的两个负载均衡类型。"
+        },
+        {
+          "type": "heading",
+          "text": "负载均衡可以大概分为以下几类："
+        },
+        {
+          "type": "text",
+          "text": "+  二层负载均衡（mac）\n一般是用虚拟mac地址方式，外部对虚拟MAC地址请求，负载均衡接收后分配后端实际的MAC地址响应。\n+  三层负载均衡（ip）\n一般采用虚拟IP地址方式，外部对虚拟的ip地址请求，负载均衡接收后分配后端实际的IP地址响应。\n+  四层负载均衡（tcp）\n在三层负载均衡的基础上，用ip+port接收请求，再转发到对应的机器。\n+  七层负载均衡（http）\n根据虚拟的url或IP，主机名接收请求，再转向相应的处理服务器。"
+        },
+        {
+          "type": "text",
+          "text": "在实际应用中，比较常见的就是四层负载及七层负载。这里也重点说下这两种负载。"
+        },
+        {
+          "type": "heading",
+          "text": "6、四层负载均衡（基于IP+端口的负载均衡）"
+        },
+        {
+          "type": "text",
+          "text": "实现四层负载均衡的软件有："
+        },
+        {
+          "type": "text",
+          "text": "+ F5：硬件负载均衡器，功能很好，但是成本很高。\n+ lvs：重量级的四层负载软件\n+ nginx：轻量级的四层负载软件，带缓存功能，正则表达式较灵活（1.9）\n+ haproxy：模拟四层，七层转发，较灵活"
+        },
+        {
+          "type": "heading",
+          "text": "7、七层的负载均衡（基于虚拟的URL或主机IP的负载均衡)"
+        },
+        {
+          "type": "text",
+          "text": "1. 在四层负载均衡的基础上（没有四层是绝对不可能有七层的），再考虑应用层的特征，比如同一个Web服务器的负载均衡，除了根据VIP加80端口辨别是否需要处理的流量，还可根据七层的URL、浏览器类别来决定是否要进行负载均衡。\n2. 实现七层负载均衡的软件有：\n- haproxy：天生负载均衡技能，全面支持七层代理，会话保持，标记，路径转移；\n- nginx：只在http协议和mail协议上功能比较好，性能与haproxy差不多；\n- apache：功能较差\n- Mysql proxy：功能尚可。"
+        },
+        {
+          "type": "heading",
+          "text": "8、四层负载与七层负载的区别"
+        },
+        {
+          "type": "text",
+          "text": "当您访问百度网站时你的浏览器上就会显示“http://www.baidu.com”，那么这个就是百度网站的URL了。"
+        },
+        {
+          "type": "text",
+          "text": "| | 四层负载均衡 | 七层负载均衡 |\n| --- | --- | --- |\n| 基于 | 基于IP+Port的 | 基于虚拟的URL或主机IP等。 |\n| 类似于 | 路由器 | 代理服务器 |\n| 复杂度 | 低 | 高 |\n| 性能 | 高；无需解析内容 | 中；需要算法识别 URL，Cookie 和 HTTP head 等信息 |\n| 安全性 | 低 | 高 |\n| 额外功能 | 无 | 会话保持，图片压缩，等 |"
+        },
+        {
+          "type": "text",
+          "text": "总结：从上面的对比看来四层负载与七层负载最大的区别就是效率与功能的区别。四层负载架构设计比较简单，无需解析具体的消息内容，在网络吞吐量及处理能力上会相对比较高，而七层负载均衡的优势则体现在功能多，控制灵活强大。在具体业务架构设计时，使用七层负载或者四层负载还得根据具体的情况综合考虑。"
+        },
+        {
+          "type": "heading",
+          "text": "9、负载均衡可以大概分为以下几类："
+        },
+        {
+          "type": "text",
+          "text": "+  二层负载均衡（mac）\n一般是用虚拟mac地址方式，外部对虚拟MAC地址请求，负载均衡接收后分配后端实际的MAC地址响应。\n+  三层负载均衡（ip）\n一般采用虚拟IP地址方式，外部对虚拟的ip地址请求，负载均衡接收后分配后端实际的IP地址响应。\n+  四层负载均衡（tcp）\n在三层负载均衡的基础上，用ip+port接收请求，再转发到对应的机器。\n+  七层负载均衡（http）\n根据虚拟的url或IP，主机名接收请求，再转向相应的处理服务器。"
+        },
+        {
+          "type": "text",
+          "text": "在实际应用中，比较常见的就是四层负载及七层负载。这里也重点说下这两种负载。"
+        }
+      ]
+    },
+    {
+      "slug": "lvs",
+      "title": "LVS 与 IPVS",
+      "summary": "转发模式、调度算法与网络层次",
+      "blocks": [
+        {
+          "type": "code",
+          "text": " 配置lvs-server  开启路由转发\n[root@example ~]# vim /etc/sysctl.conf\nnet.ipv4.ip_forward = 1\n[root@example ~]# sysctl -p\t\t\t\t\t\t\t\t//使添加的参数生效\n[root@example ~]# yum install ipvsadm -y\n设置集群调度算法，（便于验证，此处使用轮询算法）：\n[root@example ~]# ipvsadm -A -t 192.0.2.15:80 -s rr\n设置后端服务器：\n[root@example ~]# ipvsadm -a -t 192.0.2.15:80 -r 192.0.2.16:80 -m\n[root@example ~]# ipvsadm -a -t 192.0.2.15:80 -r 192.0.2.17:80 -m\n查看ipvsadm规则：\n[root@example ~]# ipvsadm -Ln\nIP Virtual Server version 1.2.1 (size=4096)\nProt LocalAddress:Port Scheduler Flags\n  -> RemoteAddress:Port           Forward Weight ActiveConn InActConn\nTCP  192.0.2.15:80 rr\n  -> 192.0.2.16:80            Masq    1      0          7\n  -> 192.0.2.17:80            Masq    1      0          7\n这些规则没有保存在配置文件，重启失效\n# 做开启启动\n[root@example ~]# systemctl enable ipvsadm\nCreated symlink from /etc/systemd/system/multi-user.target.wants/ipvsadm.service to /usr/lib/systemd/system/ipvsadm.service.\n[root@example ~]# ipvsadm -Ln > /etc/sysconfig/ipvsadm"
+        },
+        {
+          "type": "code",
+          "text": "配置VIP"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# ip addr add dev ens33 192.0.2.18/32 #设置VIP\n[root@example ~]# yum install -y ipvsadm   #RHEL确保LoadBalancer仓库可用\n[root@example ~]# service ipvsadm start  #启动\n注意:启动如果报错: /bin/bash: /etc/sysconfig/ipvsadm: 没有那个文件或目录\n需要手动生成文件\n[root@example ~]# ipvsadm --save > /etc/sysconfig/ipvsadm"
+        },
+        {
+          "type": "code",
+          "text": "定义LVS分发策略"
+        },
+        {
+          "type": "text",
+          "text": "-A：添加VIP\n-t：用的是tcp协议\n-a：添加的是lo的vip地址\n-r：转发到realserverip\n-s：算法\n-L|-l –list #显示内核虚拟服务器表\n--numeric, -n：#以数字形式输出地址和端口号\n-g --gatewaying #指定LVS工作模式为直接路由器模式（也是LVS默认的模式）\n-m  nat模式\n-S -save #保存虚拟服务器规则到标准输出，输出为-R 选项可读的格式\nrr：轮循\n如果添加ip错了，删除命令如下:"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# ipvsadm -C  #清除内核虚拟服务器表中的所有记录。\n[root@example ~]# ipvsadm -A -t 192.0.2.18:80 -s rr\n[root@example ~]# ipvsadm -a -t 192.0.2.18:80 -r 192.0.2.19:80 -g\n[root@example ~]# ipvsadm -a -t 192.0.2.18:80 -r 192.0.2.20:80 -g\n[root@example ~]# service ipvsadm save #保存方式一，使用下面的保存方式，版本7已经不支持了\n[root@example ~]# ipvsadm -S > /etc/sysconfig/ipvsadm  #保存方式二，保存到一个文件中\n[root@example ~]# ipvsadm -ln\nIP Virtual Server version 1.2.1 (size=4096)\nProt LocalAddress:Port Scheduler Flags\n-> RemoteAddress:Port           Forward Weight ActiveConn InActConn\nTCP  192.0.2.21:80 rr\n-> 192.0.2.19:80            Route   1      0          0\n-> 192.0.2.20:80            Route   1      0          0"
+        },
+        {
+          "type": "text",
+          "text": "[root@example ~]# ipvsadm -L -n\n[root@example ~]# ipvsadm -L -n --stats    #显示统计信息\n1. Conns    (connections scheduled)  已经转发过的连接数\n2. InPkts   (incoming packets)       入包个数\n3. OutPkts  (outgoing packets)       出包个数\n4. InBytes  (incoming bytes)         入流量（字节）\n5. OutBytes (outgoing bytes)         出流量（字节）\n[root@example ~]# ipvsadm -L -n --rate\t#看速率\n1. CPS      (current connection rate)   每秒连接数\n2. InPPS    (current in packet rate)    每秒的入包个数\n3. OutPPS   (current out packet rate)   每秒的出包个数\n4. InBPS    (current in byte rate)      每秒入流量（字节）\n5. OutBPS   (current out byte rate)      每秒出流量（字节）"
+        },
+        {
+          "type": "text",
+          "text": "LVS（Linux virtual server）"
+        },
+        {
+          "type": "text",
+          "text": "它是一个负载均衡、高可用性集群，主要针对大业务量的网络应用（比如新闻。电子商务、网上银行…）"
+        },
+        {
+          "type": "text",
+          "text": "LVS是建立在一个主控服务器（双机）及若干个真实服务器组成。真实服务器负责提供服务，主控服务器会根据指定的调度算法对真实的服务器进行控制。LVS集群结构对用户来说是透明的，客户端只与单个IP（虚拟IP）进行通信。客户端向lvs发出服务请求，主控服务器会通过特定的算法来指定某个真实服务器来应答，而客户端只与负载均衡的IP进行通信吧"
+        },
+        {
+          "type": "heading",
+          "text": "LVS负载均衡四种工作模式"
+        },
+        {
+          "type": "text",
+          "text": "基于内核的负载均衡器"
+        },
+        {
+          "type": "text",
+          "text": "LVS/NAT：网络地址转换模式，进站/出站的数据流量经过分发器/负载均衡器(IP负载均衡，他修改的是IP地址) --利用三层功能"
+        },
+        {
+          "type": "text",
+          "text": "LVS/DR：直接路由模式，只有进站的数据流量经过分发器/负载均衡器(数据链路层负载均衡，因为他修改的是目的mac地址)--利用二层功能mac地址"
+        },
+        {
+          "type": "text",
+          "text": "LVS/TUN： 隧道模式，只有进站的数据流量经过分发器/负载均衡器"
+        },
+        {
+          "type": "text",
+          "text": "LVS/full-nat:双向转换，通过请求报文的源地址为DIP，目标为RIP来实现转发：对于响应报文而言，修改源地址为VIP，目标地址为CIP来实现转发"
+        },
+        {
+          "type": "heading",
+          "text": "lvs的nat模式和dr模式的区别"
+        },
+        {
+          "type": "text",
+          "text": "NAT模式通过修改数据包的地址和端口实现负载均衡，客户端和后端服务器直接通信的地址和端口都被修改，客户端看到的是负载均衡器的地址和端口。"
+        },
+        {
+          "type": "text",
+          "text": "DR模式在负载均衡器和后端服务器之间建立虚拟IP地址，客户端请求直接路由到后端服务器，后端服务器直接响应客户端，不需要经过负载均衡器。这两种模式各有优劣，可根据需求选择。"
+        },
+        {
+          "type": "text",
+          "text": "lvs常见算法："
+        },
+        {
+          "type": "text",
+          "text": "轮询调度RR："
+        },
+        {
+          "type": "text",
+          "text": "将外部请求按照顺序轮流分配到真实的服务器上"
+        },
+        {
+          "type": "text",
+          "text": "加权轮询WRR："
+        },
+        {
+          "type": "text",
+          "text": "根据真实服务器的不同处理能力来调度访问请求"
+        },
+        {
+          "type": "text",
+          "text": "最少链接数LC："
+        },
+        {
+          "type": "text",
+          "text": "调度器通过最少连接调度算法动态的将网络请求调度到以建立的连接数最少的服务器上"
+        },
+        {
+          "type": "text",
+          "text": "（两台服务器配置差不多时使用）"
+        },
+        {
+          "type": "text",
+          "text": "加权最少连接WLC："
+        },
+        {
+          "type": "text",
+          "text": "优化负载的性能，较高权重的服务器将承受较大比例的活动连接负载"
+        },
+        {
+          "type": "text",
+          "text": "（两台服务器 有一台比较弱时 可以使用）"
+        },
+        {
+          "type": "heading",
+          "text": "LVS负载均衡原理如下："
+        },
+        {
+          "type": "text",
+          "text": "1. 客户端请求到达负载均衡器。\n2. 负载均衡器根据预设算法将请求分发到多台后端服务器上。\n3. 后端服务器处理请求并返回结果给客户端。"
+        },
+        {
+          "type": "text",
+          "text": "LVS通过这种方式提高系统的性能、可靠性和可扩展性。"
+        },
+        {
+          "type": "heading",
+          "text": "lvs的调度算法"
+        },
+        {
+          "type": "text",
+          "text": "静态（4种）和动态（6种）"
+        },
+        {
+          "type": "text",
+          "text": "但是我们常用的"
+        },
+        {
+          "type": "text",
+          "text": "静态："
+        },
+        {
+          "type": "text",
+          "text": "rr：轮叫调度 ：按顺序将请求分发给后端服务器，依次循环。"
+        },
+        {
+          "type": "text",
+          "text": "wrr：加权轮叫  ：根据后端服务器的权重分配请求，权重高的服务器获得更多的请求。"
+        },
+        {
+          "type": "text",
+          "text": "动态："
+        },
+        {
+          "type": "text",
+          "text": "LC：最少链接"
+        },
+        {
+          "type": "text",
+          "text": "WLC:加权最少链接"
+        },
+        {
+          "type": "text",
+          "text": "SED:最短期望延迟调度"
+        },
+        {
+          "type": "heading",
+          "text": "为什么使用LVS？优势有哪些？不足点在哪？"
+        },
+        {
+          "type": "text",
+          "text": "通过LVS提供的负载均衡技术实现一个高性能、高可用的服务器群集"
+        },
+        {
+          "type": "heading",
+          "text": "优势："
+        },
+        {
+          "type": "text",
+          "text": "高并发连接：LVS基于内核工作，有超强的承载能力和并发处理能力。单台LVS负载均衡器，可支持上万并发连接。"
+        },
+        {
+          "type": "text",
+          "text": "稳定性强：是工作在网络4层之上仅作分发之用，这个特点也决定了它在负载均衡软件里的性能最强，稳定性最好，对内存和cpu资源消耗极低。"
+        },
+        {
+          "type": "text",
+          "text": "成本低廉：硬件负载均衡器少则十几万，多则几十万上百万，LVS只需一台服务器和就能免费部署使用，性价比极高。"
+        },
+        {
+          "type": "text",
+          "text": "配置简单：LVS配置非常简单，仅需几行命令即可完成配置，也可写成脚本进行管理。"
+        },
+        {
+          "type": "text",
+          "text": "支持多种算法：支持多种论调算法，可根据业务场景灵活调配进行使用。"
+        },
+        {
+          "type": "text",
+          "text": "支持多种工作模式：可根据业务场景，使用不同的工作模式来解决生产环境请求处理问题。"
+        },
+        {
+          "type": "text",
+          "text": "应用范围广：因为LVS工作在4层，所以它几乎可以对所有应用做负载均衡，包括http、数据库、DNS、ftp服务等等"
+        },
+        {
+          "type": "text",
+          "text": "不足：工作在4层，不支持7层规则修改，机制过于庞大，不适合小规模应用。"
+        },
+        {
+          "type": "heading",
+          "text": "LVS的组件有哪些？"
+        },
+        {
+          "type": "text",
+          "text": "LVS的管理工具和内核模块 ipvsadm / ipvs"
+        },
+        {
+          "type": "text",
+          "text": "ipvsadm：用户空间的命令行工具，用于管理集群服务及集群服务上的RS等；"
+        },
+        {
+          "type": "text",
+          "text": "ipvs：工作于内核上的程序，可根据用户定义的集群实现请求转发；"
+        },
+        {
+          "type": "text",
+          "text": "专业术语："
+        },
+        {
+          "type": "text",
+          "text": "VS：Virtual Server #虚拟服务"
+        },
+        {
+          "type": "text",
+          "text": "Director, Balancer #负载均衡器、分发器"
+        },
+        {
+          "type": "text",
+          "text": "RS：Real Server #后端请求处理服务器"
+        },
+        {
+          "type": "text",
+          "text": "CIP: Client IP #客户端IP"
+        },
+        {
+          "type": "text",
+          "text": "VIP：Director Virtual IP #负载均衡器虚拟IP"
+        },
+        {
+          "type": "text",
+          "text": "DIP：Director IP #负载均衡器真实IP"
+        },
+        {
+          "type": "text",
+          "text": "RIP：Real Server IP #后端请求处理服务器IP"
+        },
+        {
+          "type": "heading",
+          "text": "四层负载均衡和七层负载均衡的区别"
+        },
+        {
+          "type": "text",
+          "text": "四层负载与七层负载最大的区别就是效率与功能的区别。"
+        },
+        {
+          "type": "text",
+          "text": "四层负载架构设计比较简单，无需解析具体的消息内容，在网络吞吐量及处理能力上会相对比较高，"
+        },
+        {
+          "type": "text",
+          "text": "而七层负载均衡的优势则体现在功能多，控制灵活强大。在具体业务架构设计时，使用七层负载或者四层负载还得根据具体的情况综合考虑"
+        },
+        {
+          "type": "text",
+          "text": "不足：工作在4层，不支持7层规则修改，机制过于庞大，不适合小规模应用"
+        }
+      ]
+    },
+    {
+      "slug": "keepalived",
+      "title": "Keepalived",
+      "summary": "VRRP、节点切换与脑裂问题",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "keepalived是什么"
+        },
+        {
+          "type": "text",
+          "text": "keepalived是集群管理 中 保证集群高可用的一个服务软件，用来防止单点故障。"
+        },
+        {
+          "type": "text",
+          "text": "云服务器不能做云服务器（因为云服务器有自己的协议收费）"
+        },
+        {
+          "type": "heading",
+          "text": "Keepalived 工作原理"
+        },
+        {
+          "type": "text",
+          "text": "keepalived是以VRRP协议为实现基础的，VRRP全称Virtual Router Redundancy Protocol，即虚拟路由冗余协议。"
+        },
+        {
+          "type": "text",
+          "text": "Keepalived通过虚拟IP、健康检查、VRRP协议、配置同步和负载均衡算法实现高可用性和负载均衡，适用于构建高可靠的服务器集群。"
+        },
+        {
+          "type": "heading",
+          "text": "keepalived主要有三个模块 (不重要)"
+        },
+        {
+          "type": "text",
+          "text": "分别是core、check和vrrp。core模块为keepalived的核心，负责主进程的启动、维护以及全局配置文件的加载和解析。check负责健康检查，包括常见的各种检查方式。vrrp模块是来实现VRRP协议的。"
+        },
+        {
+          "type": "heading",
+          "text": "keepalived脑裂的情况"
+        },
+        {
+          "type": "text",
+          "text": "keepalived中，脑裂（Split Brain）是指在一个共享资源的高可用性集群中，由于网络分区或其他原因导致多个节点同时认为自己是主节点（Master），从而导致资源的冲突和数据不一致的情况。"
+        },
+        {
+          "type": "text",
+          "text": "具体来说，脑裂可能发生在以下情况下："
+        },
+        {
+          "type": "text",
+          "text": "1. 网络分区：当集群中的节点之间的网络发生问题，导致节点之间无法正常通信时，可能会出现网络分区的情况。在这种情况下，每个分区内的节点可能会认为自己是主节点，从而导致资源冲突。\n2. 节点故障：当集群中的节点发生故障或者由于其他原因导致无法正常通信时，也可能导致脑裂的发生。\n3. 配置错误：错误的Keepalived配置也可能导致脑裂的发生，例如错误的优先级配置、错误的心跳检测配置等。"
+        },
+        {
+          "type": "text",
+          "text": "脑裂的发生会导致严重的问题，例如数据不一致、资源冲突等，可能会导致服务的不可用或者数据的损坏。因此，在设计高可用性集群时，需要采取一些措施来预防脑裂的发生，例如使用心跳检测、投票机制等来确保只有一个节点被选举为主节点，并且在网络分区发生时能够正确地处理这种情况。"
+        },
+        {
+          "type": "heading",
+          "text": "Keepalived的作用是什么"
+        },
+        {
+          "type": "text",
+          "text": "Keepalived是一个开源的高可用性解决方案，它可以确保系统服务的持续可用性。它通过监控服务器的健康状态，并在主服务器出现故障时自动切换到备用服务器来确保服务的连续性。Keepalived还提供了负载均衡和故障转移功能，可以帮助管理者轻松地构建高可用性的网络架构。因此，Keepalived的作用是提供系统服务的高可用性和可靠性。"
+        },
+        {
+          "type": "heading",
+          "text": "keepalived可以结合哪些服务进行使用？2"
+        },
+        {
+          "type": "text",
+          "text": "①nginx+keepalived②LVS+keepalived③mysql+keepalived"
+        },
+        {
+          "type": "heading",
+          "text": "你们公司部署了什么服务的keepalived，怎么配置的"
+        }
+      ]
+    },
+    {
+      "slug": "haproxy",
+      "title": "HAProxy",
+      "summary": "代理服务与负载均衡",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "主要是做负载均衡的7层，也可以做4层负载均衡"
+        },
+        {
+          "type": "text",
+          "text": "7层负载均衡：用的7层http协议，"
+        },
+        {
+          "type": "text",
+          "text": "4层负载均衡：用的是tcp协议加端口号做的负载均衡"
+        },
+        {
+          "type": "heading",
+          "text": "Haproxy与nginx，lvs的区别"
+        },
+        {
+          "type": "text",
+          "text": "HAProxy、Nginx和LVS（Linux Virtual Server）都是常见的负载均衡软件，但它们在工作原理和用途上有一些区别："
+        },
+        {
+          "type": "text",
+          "text": "1.  HAProxy：\n- 一款高性能的负载均衡器，专注于TCP和HTTP应用层负载均衡。\n- 支持基于轮询、加权轮询、最小连接数等多种负载均衡算法。\n- 适用于Web服务器、应用服务器等HTTP应用负载均衡。\n2.  Nginx：\n- 一款高性能的Web服务器和反向代理服务器，也可以用作负载均衡器。\n- 支持HTTP、HTTPS、TCP和UDP等多种协议的负载均衡。\n- 适用于静态内容的负载均衡、反向代理以及Web服务器负载均衡。\n3.  LVS（Linux Virtual Server）：\n- 基于Linux内核的负载均衡解决方案，支持四层和七层负载均衡。\n- 可以实现IP负载均衡、NAT负载均衡和直接路由负载均衡等多种负载均衡方式。\n- 适用于大规模的网络服务负载均衡，如网站集群、邮件服务器集群等。"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，HAProxy专注于TCP和HTTP负载均衡，Nginx既可以作为Web服务器又可以作为负载均衡器，而LVS是一个基于Linux内核的负载均衡解决方案，适用于大规模的网络服务负载均衡。选择合适的负载均衡软件应根据具体的需求和场景来决定。"
+        },
+        {
+          "type": "heading",
+          "text": "简单介绍一下haproxy？"
+        },
+        {
+          "type": "text",
+          "text": "ha-proxy是一款高性能的负载均衡软件。因为其专注于负载均衡这一件事情，因此与nginx比起来在负载均衡这件事情上做更好，更专业。"
+        },
+        {
+          "type": "text",
+          "text": "haproxy---主要是做负载均衡的7层，也可以做4层负载均衡"
+        },
+        {
+          "type": "text",
+          "text": "apache也可以做7层负载均衡，但是很麻烦。"
+        },
+        {
+          "type": "heading",
+          "text": "55. haproxy的相关算法都有哪些？你用过哪些？"
+        },
+        {
+          "type": "text",
+          "text": "1.roundrobin"
+        },
+        {
+          "type": "text",
+          "text": "轮询,在服务器的处理时间保持均匀分布时,这是最平衡,最公平的算法.此算法是动态的,这表示其权重可以在运行时进行调整."
+        },
+        {
+          "type": "text",
+          "text": "2.static-rr"
+        },
+        {
+          "type": "text",
+          "text": "基于权重进行轮询,与roundrobin类似,但是为静态方法,在运行时调整其服务器权重不会生效.不过,其在后端服务器连接数上没有限制"
+        },
+        {
+          "type": "text",
+          "text": "3.leastconn"
+        },
+        {
+          "type": "text",
+          "text": "新的连接请求被派发至具有最少连接数目的后端服务器。"
+        }
+      ]
+    },
+    {
+      "slug": "kvm",
+      "title": "KVM 虚拟化",
+      "summary": "虚拟机、宿主机与资源管理",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "命令"
+        },
+        {
+          "type": "code",
+          "text": "启动/停止虚拟机：\nvirsh start myvm\n virsh shutdown vm1   //正常关闭\n virsh destroy vm1\t//强制关闭\n\n查看虚拟机列表：  virsh list --all\n删除虚拟机：  virsh undefine myvm\n查看kvm模块加载:  lsmod | grep kvm\n\nvirt-manager(可用于查看安装后的虚拟机)\n查看kvm虚拟机配置文件： virsh dumpxml name\n\n修改node6的配置文件： virsh edit node6\n\n暂停（挂起）虚拟机： virsh suspend vm_name\n恢复虚拟机： virsh resume vm_name\n\n重启 virsh reboot vm1\n重置（和重启没区别）: virsh reset vm1\n\n虚拟机开机自动启动:virsh autostart vm1\n取消开机自启  virsh autostart --disable vm1"
+        },
+        {
+          "type": "heading",
+          "text": "KVM"
+        },
+        {
+          "type": "heading",
+          "text": "虚拟化软件你了解吗：（企业级虚拟化和桌面虚拟化的区别？）"
+        },
+        {
+          "type": "text",
+          "text": "●kvm和VMware esxi 企业级虚拟化软件，VMware-esxi（企业级别）本身就是一个操作系统，是可以直接安装在物理机上的强大的裸机管理系统，是一款虚拟软件\n●VMware Workstation 桌面虚拟化（windows和linux）\n(1)桌面虚拟化：基层硬件安装操作系统，操作系统上安装虚拟化软件，虚拟化软件和操作系统分开的\n(2)企业级虚拟化：基础硬件安装VMware esxi虚拟化操作系统，虚拟化软件本身就是一个操作系统\n(3)平台虚拟化（platform Virtualization），针对计算机和操作系统的虚拟化\n(4)资源虚拟化（resource Virtualization），针对特定的系统资源的虚拟化，比如内存、存储、网络资源等\n(5)应用程序虚拟化（Application Virtualization）：包括仿真、模拟、解释技术等。把硬件的东西变成了一个应用"
+        },
+        {
+          "type": "heading",
+          "text": "你都接触过什么虚拟化软件？都用来干什么？"
+        },
+        {
+          "type": "text",
+          "text": "(1)VMware workstation 一般我是用来个人学习使用\n(2)VMware esxi 和 KVM都属于是企业级虚拟化软件，企业的物理服务器一般都是用这两个，任选其一\n(3)kvm是开源的，VMware esxi 是收费的"
+        },
+        {
+          "type": "heading",
+          "text": "半虚拟化和全虚拟化"
+        },
+        {
+          "type": "text",
+          "text": "(1)全虚拟化是指虚拟机模拟了完整的底层硬件，包括处理器、物理内存、时钟、外设等，使得为原始硬件设计的操作系统或其他系统软件完全不做任何修改就可以在虚拟机中运行。\n(2)现在的kvm与vmware都支持全虚拟化\n(3)全虚拟化的运行速度要快于硬件模拟，但是性能方面不如裸机，因为Hypervisor（虚拟监控程序）需要占用一些资源\n(4)半虚拟化（也叫超虚拟化）是另一种类似于全虚拟化的技术，它使用Hypervisor分享存取底层的硬件，但是它的guest操作系统集成了虚拟化方面的代码。因为操作系统自身能够与虚拟进程进行很好的协作\n(5)半虚拟化需要guest（虚拟机）操作系统做一些修改，使guest操作系统意识到自己是处于虚拟环境的，但是半虚拟化提供了与原操作系统相近的性能"
+        },
+        {
+          "type": "heading",
+          "text": "kvm基础命令"
+        },
+        {
+          "type": "text",
+          "text": "查看安装后的虚拟机：virt-manager\n查看kvm虚拟机的配置文件： virsh dumpxml nam\nvirsh list 【只显示开机的虚拟机】（--all 显示所有虚拟机）\n将node4虚拟机的配置文件保存至node6.xml\nvirsh dumpxml node4 > /etc/libvirt/qemu/node6.xml\n查看虚拟机配置文件：virsh dumpxml 名字\n修改虚拟机配置文件：virsh edit 虚拟机名字 （不需要重启）\n启动: virsh start 名字\n暂停(挂起)虚拟机: virsh suspend 名字\n恢复虚拟机: virsh resume 名字\n正常关闭: virsh shutdown 名字\n强制关闭: virsh destroy 名字\n重启: virsh reboot 名字\n重置（和重启没区别）: virsh reset 名字\n删除虚拟机: virsh undefine 名字\n虚拟机开机自动启动: virsh autostart 名字\n域名vm1取消自动标记自动创建: virsh autostart --disable vm1\n查看虚拟机ip\n1、查看已启动的虚拟机ip: virsh dumpxml 名字 | grep mac\n2、查看已启动的虚拟机ip: virsh domifaddr 名字\n虚拟机命令克隆\n第一种: virt-clone -o vm1 --auto-clone\n第二种: virt-clone -o vm1 -n vm2 --auto-clone\n#-n 指定克隆虚拟机的名字\n第三种:virt-clone -o vm1 -n vm2 -f /var/lib/libvirt/images/vm2.img\n-f 指定克隆虚拟机的镜像文件位置"
+        },
+        {
+          "type": "heading",
+          "text": "KVM磁盘镜像格式："
+        },
+        {
+          "type": "text",
+          "text": "raw 资源全用 不支持快照\nqcow 动态资源\nqcow2 支持快照"
+        },
+        {
+          "type": "heading",
+          "text": "网络配置"
+        },
+        {
+          "type": "text",
+          "text": "brctl show 【查看网卡】\nbrctl delif virbr0 vent0 【删除虚拟网卡】\nbrctl addif virbr0 vnet0 【添加vent网"
+        },
+        {
+          "type": "heading",
+          "text": "kvm的镜像"
+        },
+        {
+          "type": "text",
+          "text": "KVM的镜像是指虚拟机的虚拟硬盘文件，它包含了虚拟机的操作系统、应用程序以及所有数据。在KVM中，镜像文件通常存储在宿主机的文件系统中，并被虚拟机作为其硬盘使用。\nKVM支持多种镜像文件格式，其中最常见的包括RAW、QCOW和QCOW2。RAW格式是一种简单的镜像文件格式，它直接映射了宿主机的物理硬盘空间，因此性能较好，但不支持一些高级特性，如快照和压缩。QCOW和QCOW2格式则是基于RAW格式的改进，它们支持快照、压缩和增量备份等高级特性，但性能略逊于RAW格式。"
+        },
+        {
+          "type": "heading",
+          "text": "kvm的快照"
+        },
+        {
+          "type": "text",
+          "text": "KVM（Kernel-based Virtual Machine）的快照是一种将虚拟机在某一时间点的状态（包括磁盘内容、内存、设备状态等）进行保存的功能，以便将来可以恢复到该状态。这种功能对于备份、恢复、测试等场景非常有用。\nKVM快照的实现方式主要有两种：\n1基于磁盘镜像的快照：这种方式是通过创建一个新的磁盘镜像文件来保存虚拟机在某一时间点的状态。这种方式对于qcow2格式的磁盘镜像文件支持得比较好，而对于raw格式的磁盘镜像文件则不太适用（除非使用LVM等工具进行额外的处理）。创建快照时，可以使用qemu-img命令或者libvirt等工具进行操作。\n2基于内存状态的快照：这种方式主要是保存虚拟机的内存状态和其他资源状态，以便在需要时可以恢复到该状态。但是，如果虚拟机的磁盘内容在创建快照后被修改，那么恢复到快照状态时可能会导致数据不一致或者损坏。因此，在使用这种方式时需要特别注意。\n需要注意的是，KVM快照并不是一种实时的备份解决方案，而是一种在某个时间点对虚拟机状态进行快照的方式。因此，在需要实时备份或者高可用性解决方案时，可能需要考虑其他的技术或者工具。\n另外，KVM快照的名称可以由KVM随机指定分配，也可以通过配置文件等方式进行自定义设置。在实际使用中，可以根据具体的需求和场景选择合适的快照方式和管理策略。"
+        },
+        {
+          "type": "heading",
+          "text": "kvm快照和镜像的区别"
+        },
+        {
+          "type": "text",
+          "text": "KVM的快照和镜像在虚拟机的备份和恢复方面有一些关键的区别。\n1含义和用途：快照备份主要是将虚拟机的虚拟硬盘的完整副本复制一份并保存，用于恢复虚拟机的状态。这主要用于数据的恢复和操作系统的升级和维护。而镜像备份是将整个服务器的硬盘镜像复制一份并保存，包含有完整的操作系统和应用程序，用于恢复整个系统。镜像备份主要用于服务器备份和虚拟机备份，以及在操作系统需要重装或升级时。\n2存储空间占用：由于镜像备份包含整个操作系统和所有的应用程序，所以它相对于快照备份而言需要占用更多的存储空间。\n3恢复速度：由于快照备份只保存了虚拟机的状态，所以它的恢复速度相对于镜像备份而言会更快。\n4操作系统安装与否：快照备份不包含完整的操作系统和应用程序，因此在恢复时必须重新安装操作系统和应用程序。而镜像备份包含完整的操作系统和应用程序，只需要将备份的镜像文件还原到硬盘上即可。\n5其他特性：镜像还可以直接用来创建新的虚拟机实例，而快照则不能。快照通常用于当前虚拟机实例磁盘的数据恢复，而镜像可以用于当前实例及其他实例更换系统盘或创建新的虚拟机实例。此外，快照不能跨地域使用，而镜像可以。\n综上所述，KVM的快照和镜像在含义、用途、存储空间占用、恢复速度、操作系统安装需求以及其他特性方面都存在明显的区别。选择使用快照还是镜像，需要根据具体的备份和恢复需求，以及可用的存储空间和恢复时间来决定。"
+        }
+      ]
+    },
+    {
+      "slug": "cloud",
+      "title": "云服务与机房",
+      "summary": "远程访问、托管服务、CDN 与云平台选型",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "ssh有什么作用"
+        },
+        {
+          "type": "text",
+          "text": "SSH (Secure Shell) 协议主要用于提供一个安全的通道，使得用户能在一个不安全的网络（例如互联网）上安全地访问和管理远程服务器。其主要功能包括："
+        },
+        {
+          "type": "text",
+          "text": "1. 安全远程登录：SSH 允许用户安全地登录到远程服务器，并在该服务器上执行命令。\n2. 安全文件传输：通过SSH, 用户可以安全地上传或下载文件。SSH协议家族中的SCP和SFTP协议具体负责这项功能。\n3. 命令执行：用户可以通过SSH在远程服务器上执行单个命令或脚本。\n4. 端口转发和隧道：SSH可以创建加密的网络隧道，以安全地转发网络流量。这对于绕过网络限制或增强网络通信的安全性非常有用。\n5. 身份验证和授权：SSH提供多种身份验证机制，例如密码认证和公钥认证，以验证用户身份并控制用户对远程服务器的访问权限。\n6. 加密和完整性保护：SSH协议提供强有力的加密和完整性保护功能，确保数据在传输过程中不被窃取或篡改。\n7. 压缩：SSH可以在传输数据前对其进行压缩，以减少网络带宽的使用和提高传输速度。"
+        },
+        {
+          "type": "text",
+          "text": "通过以上功能，SSH协议为用户提供了一个安全、可靠和易于使用的远程访问和管理工具"
+        },
+        {
+          "type": "heading",
+          "text": "scp用的什么协议"
+        },
+        {
+          "type": "text",
+          "text": "ssh协议"
+        },
+        {
+          "type": "heading",
+          "text": "ansible什么协议"
+        },
+        {
+          "type": "text",
+          "text": "ssh协议"
+        },
+        {
+          "type": "heading",
+          "text": "ssh协议在哪一层"
+        },
+        {
+          "type": "text",
+          "text": "建立在应用层的安全协议"
+        },
+        {
+          "type": "heading",
+          "text": "ssh默认端口号"
+        },
+        {
+          "type": "text",
+          "text": "22，一般会改为其他的比如30022，可以在/etc/sshd/ssh_config中修改"
+        },
+        {
+          "type": "heading",
+          "text": "ssh一般修改什么配置"
+        },
+        {
+          "type": "text",
+          "text": "修改默认端口"
+        },
+        {
+          "type": "heading",
+          "text": "服务器/虚拟机比较卡"
+        },
+        {
+          "type": "text",
+          "text": "某天突然收到报警信息，cpu使用率和cpu负载一直很高，我就用top命令看了一下，发现是mysql占用cpu的使用率很高，就对数据库的状态进行排查，先看了一下mysql的连接数，发现并不高，然后就show processlist查看了一下mysql哪些线程在运行，发现有几条sql语句一直在执行，陷入了循环，我就把这几条sql语句截图发到开发工作群，问一下这个sql语句是干啥的，能不能停掉，不然cpu负载一直这么高要是宕机了就麻烦了，开发说可以先停掉，我就kill id号，将这几个线程杀死。解决问题，数据库内存2核8g"
+        },
+        {
+          "type": "text",
+          "text": "某天收到报警信息内存和cpu占用都很高，服务器变得很卡，就用top查看了一下，发现是一个预置账户起来的程序，发现占用cpu500%，对这个用户一点印象都没有，所以就kill杀死了，但是过了一会这个程序就起来了，就想着应该是有木马，就crontab –l查看了一下任务计划，因为使用root用户查看的，所以没有看到，就去了/var/spool/cron中看了一下，发现了预置账户创建的定时任务，打开看了一下，发现他每个一段时间就会执行一个脚本，我就根据里面的路径找到了这个脚本，还是隐藏文件，因为当时也比较急，没有看脚本内容就直接删除了，总结，删除无关用户，修改用户密码，增强密码强度，开启防火墙。"
+        },
+        {
+          "type": "heading",
+          "text": "托管与 CDN"
+        },
+        {
+          "type": "text",
+          "text": "评估托管服务时，区分设备维护、网络质量、故障响应与数据恢复责任。评估 CDN 时，关注用户分布、缓存命中率和回源流量。"
+        },
+        {
+          "type": "heading",
+          "text": "公有云，私有云，混合云的区别"
+        },
+        {
+          "type": "heading",
+          "text": "公有云"
+        },
+        {
+          "type": "text",
+          "text": "众多企业公用一个服务器 就是一个网络上的云服务器。可以理解为共享资源服务（用完之后清空租给别人）"
+        },
+        {
+          "type": "text",
+          "text": "优点：价格比较便宜，使用起来也很方便， 节省了维护的成本，所以用户多以创业公司和个人居多"
+        },
+        {
+          "type": "text",
+          "text": "缺点：相对来说不够安全，容易发生文件泄露的风险，而却需要移动大量数据的时候，企业面临的将是很大的一笔费用"
+        },
+        {
+          "type": "heading",
+          "text": "私有云"
+        },
+        {
+          "type": "text",
+          "text": "服务器可以是自己建立的也可以是租用的第三方服务器，企业独享服务器只为该企业提供数据服务。"
+        },
+        {
+          "type": "text",
+          "text": "优点：是提供了更安全的环境，用户可以根据需求选择定制其资源"
+        },
+        {
+          "type": "text",
+          "text": "缺点：安装成本高，高度安全可能会使部分功能操作有局限性"
+        },
+        {
+          "type": "heading",
+          "text": "混合云"
+        },
+        {
+          "type": "text",
+          "text": "混合了公有云和私有云的一种解决方式，企业可以将重要文件放置私有云，普通文件放置公有云，两者之间可以进行数据和应用的移植"
+        },
+        {
+          "type": "text",
+          "text": "优点：可以满足企业多样化的需求，节省必要的开支"
+        },
+        {
+          "type": "text",
+          "text": "缺点：是开发过程中因兼容问题可能会变得复杂，后期维护也需邀花费时间和人力，对于企业的实力要求比较高"
+        },
+        {
+          "type": "text",
+          "text": "总的来说，公有云提供商提供的公有云服务是由第三方管理和维护的，而私有云是由企业自己管理和维护的云计算基础设施，而混合云则是将公有云和私有云结合起来，以满足企业不同的需求。"
+        }
+      ]
+    }
+  ]
+}
