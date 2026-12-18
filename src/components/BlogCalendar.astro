@@ -6,11 +6,9 @@ interface Props {
   posts: CollectionEntry<'blog'>[];
   /** 初始月份 YYYY-MM，默认当前月 */
   month?: string;
-  /** 'blog' = 点击日期筛选文章列表，'home' = 点击日期跳转到博客页 */
-  mode?: 'blog' | 'home';
 }
 
-const { posts, month, mode = 'blog' } = Astro.props;
+const { posts, month } = Astro.props;
 
 const now = new Date();
 const initialYear = month ? parseInt(month.split('-')[0]) : now.getFullYear();
@@ -58,7 +56,6 @@ const isToday = (day: number) =>
 <div
   class="blog-calendar card-kawaii p-3"
   id="blog-calendar"
-  data-mode={mode}
   data-dates={dateData}
   data-year={initialYear}
   data-month={initialMonth}
@@ -121,7 +118,6 @@ const isToday = (day: number) =>
 // 日历客户端交互脚本
 (function () {
   const root = document.getElementById('blog-calendar')!;
-  const mode = root.dataset.mode!; // 'blog' | 'home'
   const dateEntries: { y: number; m: number; d: number; count: number }[] = JSON.parse(root.dataset.dates!);
 
   let year = parseInt(root.dataset.year!);

@@ -465,6 +465,9 @@ body { background:var(--color-sakura-50); }
 .side-box h2 {font-size:18px}
 .side-box .row-title {margin-bottom:4px}
 .topic-link {padding:13px 0;font-size:15px;border-top:1px solid var(--line)}
+#blog-main #result {flex:1}
+#blog-main #clear {white-space:nowrap}
+#blog-main summary {cursor:pointer;font-weight:600;font-size:18px}
 .lookup {display:flex;align-items:center;padding:6px 8px 6px 16px;border-radius:15px;border:1px solid var(--line);background:var(--paper)}
 .lookup input {flex:1;min-width:0;outline:none;padding:8px 0}
 .lookup:focus-within {outline:2px solid var(--color-sakura-400)}
@@ -494,9 +497,11 @@ body { background:var(--color-sakura-50); }
   #site-nav nav a {padding:6px 9px}
   #theme-toggle {margin-left:auto}
   .library-grid {grid-template-columns:100%;gap:18px;margin:20px 0}
-  .archive aside {grid-row:1}
-  .archive .blog-calendar {max-width:380px;margin:auto}
-  .archive .topic-link {display:none}
+  #blog-main > aside {display:contents}
+  #blog-main .blog-calendar {grid-row:1;width:100%;margin:auto}
+  #blog-main .side-box {margin:0}
+  #blog-main > section > .row-title {flex-wrap:wrap;gap:6px 10px}
+  #blog-main .lookup select {max-width:42%;padding-inline:6px}
   .entry {padding:18px}
   .entry h3 {font-size:17px}
   .entry img {display:none}

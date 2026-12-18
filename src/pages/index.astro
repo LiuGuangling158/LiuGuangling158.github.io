@@ -5,9 +5,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSlideshow from '../components/HeroSlideshow.astro';
 import SkillBadges from '../components/SkillBadges.astro';
 import GitHubCard from '../components/GitHubCard.astro';
+import BlogCalendar from '../components/BlogCalendar.astro';
 import Entry from '../components/Entry.astro';
-import { library, topic, topicIndex } from '../utils/library';
+import { library, day, topic, topicIndex } from '../utils/library';
 const posts = await library();
+const categories = [...new Set(posts.map(p => p.data.category))];
 const tracks = topicIndex(posts);
 ---
 <BaseLayout>
@@ -16,21 +18,91 @@ const tracks = topicIndex(posts);
   <HeroSlideshow />
   <div class="library-grid" id="blog-main">
     <section>
-      <div class="row-title"><h2>最近更新</h2><a href="/blog/">全部 {posts.length} 篇 →</a></div>
-      <div class="paper">{posts.slice(0,6).map(post => <Entry post={post} />)}</div>
-      <a href="/blog/" class="btn-kawaii mt-5">浏览全部文章 →</a>
+      <div class="lookup">
+        <input type="search" id="query" placeholder="搜索标题、正文或专题…" aria-label="全文搜索"/>
+        <select id="category" aria-label="文章分类"><option value="">全部分类</option>
+          {categories.map(name => <option>{name}</option>)}
+        </select>
+      </div>
+      <div class="row-title"><h2>学习笔记</h2><span id="result" role="status">共 {posts.length} 篇</span><button id="clear">重置筛选</button></div>
+      <div class="paper" id="results">
+        {posts.map((post,i) => <div hidden={i >= 10} data-id={post.id} data-day-key={day(post)} data-cat={post.data.category}
+          data-label={[post.data.title,post.data.description,topic(post),post.data.category].join(' ').toLowerCase()}>
+          <Entry post={post}/>
+        </div>)}
+      </div>
+      <button class="btn-kawaii mt-5" id="more" hidden>加载更多</button>
     </section>
     <aside>
-      <form class="lookup" action="/blog/">
-        <input type="search" name="q" aria-label="搜索文章" placeholder="搜索标题、正文…" />
-        <button>搜索</button>
-      </form>
+      <BlogCalendar posts={posts} />
       <section class="paper side-box">
         <div class="row-title"><h2>学习专题</h2><a href="/series/">全部 →</a></div>
         {tracks.slice(0,6).map(t => <a class="topic-link" href={`/series/#${t.name}`}>{t.name}<span>{t.count} 篇</span></a>)}
       </section>
-      <details class="paper side-box"><summary>技术栈</summary><SkillBadges /></details>
+      <details open class="paper side-box"><summary>技术栈</summary><SkillBadges /></details>
       <GitHubCard />
     </aside>
   </div>
 </BaseLayout>
+<script>
+  const query = document.querySelector<HTMLInputElement>('#query')!;
+  const cat = document.querySelector<HTMLSelectElement>('#category')!;
+  const result = document.getElementById('result')!;
+  const more = document.getElementById('more')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('#results > [data-id]')];
+  const initial = new URLSearchParams(location.search);
+  query.value = initial.get('q') || '';
+  cat.value = initial.get('category') || '';
+  let limit = 10;
+  let index: Record<string,string> | undefined;
+  let loading = false;
+  let failed = false;
+  async function loadIndex() {
+    loading = true;
+    try {
+      const response = await fetch('/search.json');
+      if (!response.ok) throw Error();
+      index = await response.json();
+    } catch { failed = true; }
+    loading = false;
+    filter();
+  }
+  function filter() {
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    const term = query.value.trim().toLowerCase();
+    if (term && !index && !loading && !failed) loadIndex();
+    for (const [key, value] of [['q', query.value.trim()], ['category', cat.value]]) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    history.replaceState(null, '', url);
+    let date = params.get('month') || '';
+    if (date && params.has('day')) date += '-' + params.get('day')!.padStart(2,'0');
+    let count = 0;
+    for (const row of rows) {
+      const data = row.dataset;
+      const matches = data.dayKey!.startsWith(date) && (!cat.value || cat.value === data.cat)
+        && (data.label!.includes(term) || index?.[data.id!]?.includes(term));
+      row.hidden = !matches || ++count > limit;
+    }
+    result.textContent = [date, count ? `共 ${count} 篇` : '没有匹配文章', term && loading && '正在检索正文', term && failed && '正文加载失败，仅检索标题与摘要'].filter(Boolean).join(' · ');
+    more.hidden = count <= limit;
+    document.getElementById('clear')!.hidden = !(date || term || cat.value);
+  }
+  function resetPage() { limit = 10; filter(); }
+  query.oninput = resetPage;
+  cat.onchange = resetPage;
+  window.addEventListener('archive-date', resetPage);
+  more.onclick = () => { limit += 10; filter(); };
+  document.getElementById('clear')!.onclick = () => {
+    const url = new URL(location.href);
+    for (const key of ['q','category','month','day']) url.searchParams.delete(key);
+    history.replaceState(null, '', url);
+    query.value = cat.value = '';
+    failed = false;
+    window.dispatchEvent(new Event('archive-reset'));
+    resetPage();
+  };
+  filter();
+</script>

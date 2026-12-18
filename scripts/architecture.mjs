@@ -16,7 +16,7 @@ if (!hash) {
 const blog = 'src/content/blog/';
 const layer = (id,name,description) => ({id:'layer:'+id,name,description,nodeIds:[]});
 graph.layers = [
- layer('pages','页面与导航','首页、文章归档、学习专题、分类、文章详情，以及 RSS 和全文索引端点。'),
+ layer('pages','页面与导航','首页日历与文章检索、学习专题、分类、文章详情，以及 RSS 和全文索引端点。'),
  layer('components','阅读界面','BaseLayout 负责站点框架，PostLayout 组织阅读进度、目录、同专题导航和 Giscus 评论。'),
  layer('config','站点配置','站点资料、技术栈、分类、轮播、外链和 Astro 内容集合定义。'),
  layer('content','公开笔记',''),
