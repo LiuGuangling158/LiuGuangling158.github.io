@@ -7,10 +7,10 @@
  sessionStorage.removeItem('glowPending');
  if(!window.glowConfig?.api||!pending||pending.state!==params.get('state')||Date.now()-pending.at>600000||!params.get('code'))throw Error('授权已取消或过期，请返回文章重试。');
  const dest=new URL(pending.url);
- if(dest.origin!==location.origin||(dest.pathname!=='/'&&!dest.pathname.startsWith('/blog/')))throw Error('返回地址无效');
+ if(dest.origin!==location.origin||(dest.pathname!=='/'&&!dest.pathname.startsWith('/blog/')&&!dest.pathname.startsWith('/ops/')))throw Error('返回地址无效');
  const res=await fetch(glowConfig.api+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:params.get('code'),verifier:pending.verifier})});
  if(res.ok) sessionStorage.glowKey=(await res.json()).key;
  sessionStorage.glowReturn=res.ok?'已登录，可发送问题。':res.status===403?'此账号未获授权。':'登录失败，请重新授权。';
  location.replace(dest.href)
-})().catch(()=>document.querySelector('p').textContent='登录未完成，请从博客文章里的小流光重新登录。')
+})().catch(()=>document.querySelector('p').textContent='登录未完成，请从原页面的小流光重新登录。')
 </script></html>

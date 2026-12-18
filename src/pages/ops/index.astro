@@ -1,9 +1,11 @@
 ---
+import Companion from '../../components/Companion.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sections, documents } from '../../utils/ops';
 import { site } from '../../config/site';
 ---
 <BaseLayout title={`运维知识库 — ${site.name}`} description="按技术主题查找运维命令、部署流程、故障案例与面试资料。">
+  <Companion />
   <div class="ops">
     <header class="paper intro">
       <div><h1>运维知识库</h1>

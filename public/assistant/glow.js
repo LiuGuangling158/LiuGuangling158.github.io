@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector('#glow '+s), pet=$('#pet'),desk=$('#desk'),pick=$('#pick'),input=$('textarea'),reply=$('#reply'),note=$('#notice'),body=document.querySelector('.prose-blog');
+const $=s=>document.querySelector('#glow '+s), pet=$('#pet'),desk=$('#desk'),pick=$('#pick'),input=$('textarea'),reply=$('#reply'),note=$('#notice'),body=document.querySelector('.prose-blog, .manual article');
 const {api,clientId}=window.glowConfig||{}, localLogin=window.glowConfig?.local===true&&location.hostname==='127.0.0.1', ready=!!(api&&(clientId||localLogin)),store=sessionStorage;
 let quote='',context='',last='',timer,busy=false,drag,moved=false;
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,6 +39,11 @@ function dock(){
 }
 window.addEventListener('resize',dock);
 const home=document.getElementById('home-guide');
+const opsIndex=!!document.querySelector('.ops #ops-search');
+const opsDoc=!!document.querySelector('.manual article');
+const directoryPage=home||opsIndex;
+const ops=JSON.parse(document.getElementById('glow').dataset.ops);
+const groups=[...new Set(ops.map(d=>d[2]))];
 const posts=home?JSON.parse(home.dataset.posts):[];
 const skills=home?JSON.parse(home.dataset.skills):[];
 const dashboard=document.querySelector('#site-nav a[href*="/architecture/"]')?.href || '/architecture/?v=current';
@@ -53,6 +58,8 @@ const guides=[
  ['部署和开发方式',skills.filter(s=>!['Java','Spring Boot','Python','FastAPI','MySQL','Redis','LangChain','LangGraph','HTML','CSS','JavaScript'].includes(s))]
  ].map(([label,items])=>[label,items.filter(v=>skills.includes(v))]).filter(([,items])=>items.length).map(([label,items])=>label+' · '+items.join('、')).join('\n'),[['关于博主','/about/'],['浏览学习专题','/series/']]]
 ];
+const opsGuide=guides.length;
+guides.push(['运维知识库','按技术主题整理了 '+groups.length+' 个分区、'+ops.length+' 篇文档。输入命令或故障关键词，点结果跳到对应段落。',[['浏览全部运维文档','/ops/']]]);
 function links(node,items){
  const box=document.createElement('div');box.className='guide-links';
  for(const [label,url] of items){
@@ -67,10 +74,58 @@ function matching(q){
  return posts.map(p=>[p,terms.reduce((score,t)=>score+(p[0].toLowerCase().includes(t)?3:p[2].toLowerCase().includes(t)?1:0),0)])
   .filter(([,score])=>score>0).sort((a,b)=>b[1]-a[1]).map(([p])=>p)
 }
+let opsData;
+async function findOps(query){
+ const q=query.toLowerCase().trim().replace(/k8s/g,'kubernetes');
+ if(!q)return [];
+ const terms=[...new Set([q,...(q.replace(/怎么|哪些|帮我|查询一下|如何|为什么|是什么|有没有|在哪|查一下|请问|知识库/g,' ').match(/[a-z0-9][a-z0-9_.-]*|[\u4e00-\u9fff]{2,}/g)||[])])];
+ for(const term of [...terms])if(/^[\u4e00-\u9fff]{4,}$/.test(term))
+  for(let i=0;i<term.length-1;i++)terms.push(term.slice(i,i+2));
+ const keys=[...new Set(terms)].slice(0,16);
+ opsData??=fetch('/ops/search.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{opsData=null;return {}});
+ const data=await opsData;
+ function score(text){
+  const s=text.toLowerCase();
+  return keys.reduce((n,k)=>n+(s.includes(k)?(k===q?30:Math.min(k.length,8)):0),0);
+ }
+ return ops.map(([slug,title,group,summary])=>{
+  const blocks=data[slug]||[];
+  let best=0,index=-1;
+  blocks.forEach((block,i)=>{
+   const n=score(block);
+   if(n>best){best=n;index=i}
+  });
+  const block=blocks[index]||summary;
+  const pos=Math.max(0,block.toLowerCase().indexOf(q)-80);
+  const snippet=(block.slice(pos,pos+280)+(block.length<100?'\n'+(blocks[index+1]||''):'')).slice(0,340);
+  return {label:'运维 · '+title,url:'/ops/'+slug+'/'+(index<0?'':'#b'+index),snippet,
+   rank:score(title)*2+score(group+' '+summary)+best};
+ }).filter(hit=>hit.rank>0).sort((a,b)=>b.rank-a.rank).slice(0,5);
+}
+function opsSearch(msg){
+ const field=document.createElement('input'), list=document.createElement('div');
+ field.type='search';field.className='guide-search';field.maxLength=80;
+ field.placeholder='如 nginx、主从复制、systemctl';field.setAttribute('aria-label','搜索运维知识库');
+ list.setAttribute('aria-live','polite');msg.append(field,list);
+ let version=0;
+ field.oninput=async()=>{
+  const q=field.value.trim(),current=++version;
+  list.replaceChildren();
+  if(!q)return;
+  list.textContent='正在搜索…';
+  const hits=await findOps(q);
+  if(version!==current)return;
+  list.textContent=!opsData?'正文索引不可用，已查标题与简介。':hits.length?'':'没有匹配的文档，换个关键词试试。';
+  links(list,hits.map(h=>[h.label,h.url]));
+  reply.scrollTop=reply.scrollHeight;
+ };
+ field.focus({preventScroll:true});
+}
 function showGuide(index){
  const [label,text,items]=guides[index];
  bubble(label,true);pose(index===2?1:3);
- const msg=bubble(text);links(msg,items);last=label+'\n'+text;
+ const msg=bubble(text);links(msg,items);if(index!==opsGuide)last=label+'\n'+text;
+ if(index===opsGuide) opsSearch(msg);
  if(index===2){
   const search=document.createElement('input');search.type='search';search.maxLength=80;search.placeholder='搜标题或专题，如 K8s、RAG';search.className='guide-search';search.setAttribute('aria-label','查找学习笔记');msg.append(search);
   const results=document.createElement('div');msg.append(results);
@@ -85,21 +140,32 @@ function showGuide(index){
  }
  reply.scrollTop=reply.scrollHeight
 }
-if(home){
+if(directoryPage){
  const chips=$('.chips');chips.classList.add('home');chips.replaceChildren();
- guides.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>showGuide(i);chips.append(b)});
+ guides.forEach(([label],i)=>{if(opsIndex && i!==opsGuide)return;const b=document.createElement('button');b.textContent=label;b.onclick=()=>showGuide(i);chips.append(b)});
  input.placeholder='问问小流光，或点上方导览';
+ if(opsIndex){
+  chips.firstChild.textContent='搜索运维文档';
+  const b=document.createElement('button');b.textContent='浏览分区';
+  b.onclick=()=>{links(bubble('按分区浏览'),groups.map(g=>[g,'/ops/#'+ops.find(d=>d[2]===g)[0]]));reply.scrollTop=reply.scrollHeight};
+  chips.append(b);
+ }
 }
 function capture(){
+ if(opsIndex){
+  context=guides[opsGuide][1]+'\n'+groups.join('、');
+  $('.sourceBox').hidden=true;return
+ }
  if(home){
   context=guides.map(([name,text,items])=>name+' '+text+' '+items.map(v=>v.join(' ')).join(' ')).join('\n');
   $('#source').textContent='首页导览 · '+posts.length+' 篇文章 · 技术栈与架构';
   $('.sourceBox').hidden=true;return
  }
- const blocks=[...body.querySelectorAll('h2,h3,p,pre,li,table')];
+ const blocks=[...body.querySelectorAll(opsDoc?'h2[id],p[id],pre[id]':'h2,h3,p,pre,li,table')];
  const index=blocks.findIndex(b=>b.getBoundingClientRect().bottom>innerHeight*.25);
  const part=blocks.slice(Math.max(index,0),Math.max(index,0)+6).map(b=>b.innerText).join('\n');
- context=(quote||part||body.innerText).slice(0,3000);
+ const heading=opsDoc?blocks.slice(0,index<0?blocks.length:index+1).reverse().find(b=>b.tagName==='H2')?.innerText:'';
+ context=((heading&&!quote?heading+'\n':'')+(quote||part||body.innerText)).slice(0,3000);
  $('#source').textContent=(quote?'选中 · ':'正在读 · ')+context;
  $('#source').setAttribute('aria-expanded','false');
  $('#clearQuote').hidden=!quote;
@@ -115,7 +181,7 @@ function refresh(){
  $('#auth').textContent=signed?'退出':localLogin?'本机登录':'GitHub 登录';
  document.querySelectorAll('#glow .chips button,#glow #auth,#glow #clearQuote').forEach(b=>b.disabled=busy);
  $('#send').disabled=busy||!input.value.trim()||(ready&&!signed);
- note.textContent=!ready?'本地示例 · 试试问「Pod 是什么？」':signed?'发送时会附带引用和上一轮问答给 DeepSeek':'登录并获得授权后才能提问';
+ note.textContent=!ready&&opsDoc?'本地预览 · 可查运维文档，未连接模型':!ready&&directoryPage?'导览和检索在本机完成':!ready?'本地示例 · 试试问「Pod 是什么？」':signed?'发送时会附带引用和上一轮问答给 DeepSeek':'登录并获得授权后才能提问';
 }
 function bubble(text,mine=false){
  const node=document.createElement('div');
@@ -128,7 +194,7 @@ function open(){
  if(first)motion(desk,[{opacity:0,transform:'translateY(16px) scale(.87)'},{opacity:1,transform:'none'}],310);
  if(!busy)pose(1);
  if(!reply.childElementCount){
-  bubble(home?'你好，我是小流光。想看看这个博客是怎么搭起来的，还是找篇笔记复习？':isKube?'读到 Kubernetes 啦。你想先理清 Pod 和 Deployment 的关系，还是做一道端口映射题？':'读到哪儿卡住了？选中一段笔记，我们一起拆开看。');
+  bubble(opsIndex?'想查哪条命令？可以试试「慢查询」或「磁盘空间」。':opsDoc?'正在阅读《'+document.querySelector('.manual h1').textContent+'》。选中命令或段落可以引用提问，也可以在知识库里查相关资料。':home?'你好，我是小流光。可以帮你查运维文档、找学习笔记，或介绍网站。':isKube?'读到 Kubernetes 啦。你想先理清 Pod 和 Deployment 的关系，还是做一道端口映射题？':'读到哪儿卡住了？选中一段笔记，我们一起拆开看。');
  }
  reply.scrollTop=reply.scrollHeight
 }
@@ -227,10 +293,15 @@ async function ask(action='',chosen=''){
  wait.append(...Array.from({length:3},()=>document.createElement('i')));
  try{
   let answer,buttons,state,matches=[];
-  if(!ready){await pause(quiet.matches?0:580);[answer,buttons,state]=local(question,action)}
+  if(!ready&&(opsDoc||directoryPage)){const hits=await findOps(question);matches=hits.map(h=>[h.label,h.url]);answer='本地预览未连接模型。'+(hits.length?'以下是相关运维文档。':'可以使用「运维知识库」搜索文档。')}
+  else if(!ready){await pause(quiet.matches?0:580);[answer,buttons,state]=local(question,action)}
   else{
    matches=home&&(!/技术栈|网站架构|博客架构/.test(question)||/笔记|文章/.test(question))?matching(question).slice(0,5):[];
-   const directory=home?'首页匹配笔记（只引用这些真实路径） '+JSON.stringify(matches):'';
+   if(!directoryPage)capture();
+   const hits=directoryPage?await findOps(question):[];
+   const snippets=hits.slice(0,3).map(h=>[h.label,h.url,h.snippet]);
+   const directory=directoryPage?'站内匹配资料，仅引用下列真实路径。运维文档摘录和博客目录：'+JSON.stringify([snippets,matches]):'';
+   matches=[...hits.slice(0,home?2:3).map(h=>[h.label,h.url]),...matches];
    const res=await post('/ask',{question,context:[document.title.slice(0,160),context,directory,last].join('\n').slice(0,5000)});
    if(res.status===401||res.status===403)store.removeItem('glowKey');
    if(!res.ok)throw Error(({401:'登录已过期，请重新登录。',403:'账号未获授权。',503:'服务尚未配置。'})[res.status]||'请求未完成，请稍后再试。');
@@ -254,7 +325,7 @@ async function ask(action='',chosen=''){
    for(const label of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=()=>ask('',label);msg.append(b)}
    reply.scrollTop=reply.scrollHeight
   }
-  if(home){
+  if(matches.length){
    const related=matches.slice(0,3);
    if(related.length){links(msg,related);reply.scrollTop=reply.scrollHeight}
   }
@@ -265,7 +336,10 @@ async function ask(action='',chosen=''){
 $('#send').onclick=()=>ask();
 input.oninput=()=>{size();if(!busy)pose(input.value?2:1)};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
-if(!home)for(const action of ['explain','quiz','more'])$('#'+action).onclick=()=>ask(action);
+if(!directoryPage){
+ for(const action of ['explain','quiz','more'])$('#'+(action==='more'?'example':action)).onclick=()=>ask(action);
+ const search=document.createElement('button');search.textContent='查运维';search.onclick=()=>showGuide(opsGuide);$('.chips').append(search);
+}
 pose(0);
 if(store.glowReturn){
  const draft=JSON.parse(store.glowDraft||'{}');quote=draft.quote||'';input.value=draft.question||'';

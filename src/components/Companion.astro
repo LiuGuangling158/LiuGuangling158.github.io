@@ -1,11 +1,15 @@
-<div id="glow">
+---
+import { sections } from '../utils/ops';
+const directory = sections.flatMap(s => s.docs.map(d => [d.slug, d.title, s.group, d.summary]));
+---
+<div id="glow" data-ops={JSON.stringify(directory)}>
 <button id="pick" hidden>✦ 问小流光</button>
 <section hidden id="desk" aria-label="小流光学习助手">
 <div class="row head"><i class="portrait"></i><div><strong>小流光</strong><small id="identity"></small></div>
 <button id="auth"></button><button id="closeDesk" aria-label="收起助手">⌄</button></div>
 <div class="row sourceBox"><button id="source" aria-expanded="false"></button><button id="clearQuote" aria-label="取消引用">×</button></div>
 <div id="reply" role="log" aria-label="对话记录" aria-relevant="additions"></div>
-<div class="row chips"><button id="explain">✧ 解释这段</button><button id="quiz">考考我</button><button id="more">举个例子</button></div>
+<div class="row chips"><button id="explain">✧ 解释这段</button><button id="quiz">考考我</button><button id="example">举个例子</button></div>
 <div class="compose"><textarea rows="1" maxlength="800" placeholder="有什么想问的？" aria-label="问题"></textarea>
 <button id="send" aria-label="发送"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
 <small id="notice" role="status"></small>
@@ -13,7 +17,7 @@
 <button id="pet" aria-label="小流光，可拖动" aria-expanded="false" aria-controls="desk"><span></span></button>
 </div>
 <script is:inline src="/assistant/config.js"></script>
-<script is:inline defer src="/assistant/glow.js?v=guide3"></script>
+<script is:inline defer src="/assistant/glow.js?v=ops1"></script>
 <style is:global>
 #glow{--paper:#fff;--ink:#262d51;--sub:#646e91;--tint:#f0f2ff;--edge:#dfe3f5;--accent:#5754cd;--top:#eceaff;--pink:#fff1f6;color:var(--ink);font:14px/1.6 system-ui,sans-serif}
 .dark #glow{--paper:#1f2239;--ink:#f1f2ff;--sub:#b5bfdf;--tint:#303553;--edge:#414768;--accent:#7364e7;--top:#36305b;--pink:#392a43}
@@ -65,5 +69,6 @@
 #glow .guide-links a:hover{color:#8285f1}
 #glow .guide-search{width:100%;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;margin-top:10px}
 #glow .chips.home{display:grid;grid-template-columns:1fr 1fr}
+#glow .chips.home button:last-child:nth-child(odd){grid-column:1/-1}
 #glow .chips.home button{padding:4px 6px}
 </style>
