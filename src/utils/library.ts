@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getPostDisplayDate } from './groupPostsByDate';
+import { byLesson, courseOf, courses } from './courses';
 
 type Post = CollectionEntry<'blog'>;
 
@@ -35,14 +36,31 @@ export function committed(post: Post) {
 }
 
 const tracks = [
-  ['Linux 与系统', /linux|shell|bash/i],
+  ['Linux', /shell|bash/i],
   ['检索与 RAG', /检索|rag\b|向量|rerank|embedding|知识库|召回|分块|切块|运费|langchain|改写三遍/i],
   ['Agent 工程', /agent|多智能体|客服|mcp\b|工具调用|意图识别|大模型/i],
   ['Python 与后端', /python|sqlite|redis|缓存|后端|sql|超时|分页|第二页|接口|streamlit|异步|复习|learnloop/i],
 ] as const;
 
 export function topic(post: Post) {
-  return tracks.find(([, pattern]) => pattern.test(post.data.title))?.[0] ?? post.data.category;
+  return courseOf(post) ?? tracks.find(([, pattern]) => pattern.test(post.data.title))?.[0] ?? post.data.category;
+}
+
+// The library arrives newest first. Preserve chronological order for other topics.
+export function seriesFor(posts: Post[], name: string) {
+  const list = posts.filter(p => topic(p) === name);
+  return courses.includes(name) ? list.sort(byLesson) : list.reverse();
+}
+
+export function topicIndex(posts: Post[]) {
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    const name = topic(post);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const rank = (name: string) => courses.includes(name) ? courses.indexOf(name) : courses.length;
+  return Array.from(counts, ([name, count]) => ({ name, count }))
+    .sort((a,b) => rank(a.name) - rank(b.name) || b.count - a.count);
 }
 
 export function day(post: Post) {

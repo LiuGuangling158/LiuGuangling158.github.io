@@ -17,12 +17,12 @@ interface Props {
   headings?: Heading[];
 }
 
-import { library, topic, minutes, committed } from '../utils/library';
+import { library, topic, minutes, committed, seriesFor } from '../utils/library';
 const { post, headings = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, category, cover } = post.data;
 const commit = committed(post);
 const track = topic(post);
-const series = (await library()).filter(item => topic(item) === track).reverse();
+const series = seriesFor(await library(), track);
 const position = series.findIndex(item => item.id === post.id);
 const links = [series[position - 1], series[position + 1]];
 const tocItems = headings.filter((h) => h.depth > 1);

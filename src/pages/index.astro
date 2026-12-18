@@ -6,11 +6,9 @@ import HeroSlideshow from '../components/HeroSlideshow.astro';
 import SkillBadges from '../components/SkillBadges.astro';
 import GitHubCard from '../components/GitHubCard.astro';
 import Entry from '../components/Entry.astro';
-import { library, topic } from '../utils/library';
+import { library, topic, topicIndex } from '../utils/library';
 const posts = await library();
-const tracks = [...new Set(posts.map(topic))].map(name => ({
-  name, count: posts.filter(p => topic(p) === name).length
-})).sort((a,b) => b.count - a.count);
+const tracks = topicIndex(posts);
 ---
 <BaseLayout>
   <Companion />

@@ -1,17 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { library, topic } from '../utils/library';
+import { library, seriesFor, topicIndex } from '../utils/library';
+import { courses } from '../utils/courses';
 import { site } from '../config/site';
-const posts = (await library()).reverse();
-const groups = [...new Set(posts.map(topic))].sort((a,b) => posts.filter(p => topic(p) === b).length - posts.filter(p => topic(p) === a).length);
+const posts = await library();
+const groups = topicIndex(posts);
 ---
 <BaseLayout title={`学习专题 — ${site.name}`}>
   <h1 class="section-title">学习专题</h1>
-  <p class="subline">按主题整理，每个专题从早到晚排列。</p>
+  <p class="subline">Linux 和 Kubernetes 按课次排列，未编号的笔记按发布日期附在各自专题末尾。</p>
   <div class="tracks">
-    {groups.map(name => {
-      const list = posts.filter(p => topic(p) === name);
-      return <details id={name} class="paper">
+    {groups.map(({name}) => {
+      const list = seriesFor(posts, name);
+      return <details id={name} class="paper" open={courses.includes(name)}>
         <summary>{name}<span>{list.length} 篇</span></summary>
         <ol>{list.map(p => <li><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>)}</ol>
       </details>
@@ -20,8 +21,10 @@ const groups = [...new Set(posts.map(topic))].sort((a,b) => posts.filter(p => to
 </BaseLayout>
 <script>
   function openTrack() {
-    const track = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const name = decodeURIComponent(location.hash.slice(1));
+    const track = document.getElementById(name === 'Linux 与系统' ? 'Linux' : name);
     if (track instanceof HTMLDetailsElement) track.open = true;
+    if (name === 'Linux 与系统') track?.scrollIntoView();
   }
   openTrack();
   addEventListener('hashchange', openTrack);
