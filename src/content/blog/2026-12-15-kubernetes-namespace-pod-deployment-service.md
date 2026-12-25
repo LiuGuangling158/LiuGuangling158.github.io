@@ -1,7 +1,7 @@
 ---
 title: Kubernetes 核心基础学习笔记（1-3课）：Namespace、Pod、Deployment 与 Service
 description: 从 kubectl 终端配置开始，在 study 命名空间中创建 Pod，用 Deployment 验证副本自愈与扩缩容，再通过 Service、集群 DNS 和端口转发测试访问。
-pubDate: 2026-12-15
+pubDate: 2025-03-12
 category: 编程学习记录
 draft: false
 ---

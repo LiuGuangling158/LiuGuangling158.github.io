@@ -1,7 +1,7 @@
 ---
 title: Linux 基础学习笔记（一）：用户、文件与权限
 description: 在同一组实验文件中练习路径、日志检索、手稿比较、权限与所有权，并排查应用读写异常。
-pubDate: 2026-12-15
+pubDate: 2025-01-09
 category: 编程学习记录
 draft: false
 ---

@@ -1,7 +1,7 @@
 ---
 title: Kubernetes 核心基础学习笔记（第 4 课）：ConfigMap 与 Nginx 页面更新
 description: 从一次 apply 返回 unchanged、浏览器仍显示默认欢迎页的经历出发，梳理 ConfigMap、Pod 卷和容器路径的对应关系，分别验证集群配置、挂载文件与 HTTP 响应。
-pubDate: 2026-12-15
+pubDate: 2025-04-24
 category: 编程学习记录
 draft: false
 ---

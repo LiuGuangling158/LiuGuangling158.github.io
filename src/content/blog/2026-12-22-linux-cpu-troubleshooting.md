@@ -1,7 +1,7 @@
 ---
 title: Linux 基础学习笔记（三）：CPU 使用率、系统负载与进程排查
 description: 复盘双核虚拟机中的 CPU 异常模拟，从基础巡检、单核观察到进程及父进程定位，整理平均负载的判断方法和进程退出验证中的遗漏。
-pubDate: 2026-12-22
+pubDate: 2025-04-07
 category: 编程学习记录
 draft: false
 ---

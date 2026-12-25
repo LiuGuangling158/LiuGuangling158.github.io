@@ -1,7 +1,7 @@
 ---
 title: Linux 基础学习笔记（二）：用户管理、组权限与密码锁定
 description: 在 LabEx 中创建 joker 和 bob，核对家目录、登录 Shell 和附加组，再用两次 su 登录对照密码锁定的效果，最后检查用户删除后的账户记录与文件。
-pubDate: 2026-12-18
+pubDate: 2025-02-18
 category: 编程学习记录
 draft: false
 ---
