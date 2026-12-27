@@ -2027,6 +2027,191 @@
           "text": "1)定义expect脚本执行的shell\n#!/usr/bin/expect\n2)spawn\nspawn是执行expect之后后执行的内部命令开启一个会话\n3)expect ---相当于捕捉\n功能:判断输出结果是否包含某项字符串(相当于捕捉命令的返回的提示)。没有捕捉到则会断开，否则等待一段时间后返回，等待通过timeout设置\n4)send（\\r）\n相当于回车\n5)interact\n执行完后保持交互状态，需要等待手动退出交互状态，如果不加这一项，交互完成会自动退出\n6)exp_continue\n继续执行接下来的操作\n7）timeout\n返回设置超时时间(秒)\nsed基本用法-----------------------------------------------------------------------\nsed -r   '匹配内容'   文  件位置\nsed -r 's/旧名称/新名称/g'   文件位置       #搜每一行，找到所有旧字符，进行全局替换\nsed -r 's/旧名称/新名称/gi'  文件位置      #搜每一行，找所有旧字符，进行全局替换忽略大小写\nsed -r 's/旧名称/新名称/gi'  -e  's/旧名称/新名称/gi'   文件位置   #多选换旧字符\nsed -r '/^root/d' passwd           #匹配到root开头的行，删除此行\nsed -r '2,$d' passwd            #删除第2行到最后一行\nsed -r '/root/d' passwd           #含有root的行都删除\nsed -r '/bash/,3d' passwd         #匹配到bash行，从此行到文件的第3行删除\nsed -r '2i\\222222' passwd            #在第2行插入\nsed -r  -i.bak 's/旧名称/新名称/g' 文件位置  #用i参数在后面加上.bak就会生一个备份的文件\nsed -r '2,5s/^/#/' passwd              #给文件行添加注释\nsed -r 's/^/#/' passwd                      #给所有行添加注释"
         }
       ]
+    },
+    {
+      "slug": "linux-core-commands",
+      "title": "Linux 运维核心命令速查",
+      "summary": "目录与文件、Vim、账号权限、ACL、软件包、systemd、cron、网络和资源巡检的场景索引",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "按“环境与目录 → 文件与日志 → 编辑归档 → 账号权限 → 软件包 → 服务任务 → 网络 → 进程资源”的顺序复习。下面是查询入口和判断要点；完整原理、独立实验及验收见配套长文。示例账号、PID、网卡名和服务名均需按实际环境替换。"
+        },
+        {
+          "type": "figure",
+          "text": "配套博客：Linux 基础学习笔记（六）",
+          "url": "/blog/2025-06-27-linux-core-commands/"
+        },
+        {
+          "type": "figure",
+          "text": "整理来源：语雀《Linux运维核心命令》",
+          "url": "https://www.yuque.com/liuguangling-fuwoy/mh92nr/udgmw3i40287fqsv"
+        },
+        {
+          "type": "heading",
+          "text": "环境、目录与挂载点"
+        },
+        {
+          "type": "code",
+          "text": "hostname                    # 当前主机\ncat /etc/os-release         # 发行版\nid                          # 当前身份和组\npwd -P                      # 实际工作路径\ntype ls                     # 别名、内建或外部命令\ncommand -v tree             # 命令是否可找到\nfindmnt -T /var/log          # 路径所属挂载点\nlsblk -f                    # 设备、文件系统和 UUID\ndf -hT /var/log              # 文件系统容量\nls -ld /var/log              # 目录本身的属性"
+        },
+        {
+          "type": "text",
+          "text": "/etc 常放配置；/var/log、/var/lib、/var/cache 分别关注日志、状态数据和缓存；/proc、/sys、/dev 是内核和设备接口。/tmp 与 /run 不保存唯一备份。cd - 返回上次目录，cd 不带参数回家目录。绝对路径从 / 开始，相对路径从当前目录开始。"
+        },
+        {
+          "type": "heading",
+          "text": "文件操作与查找"
+        },
+        {
+          "type": "code",
+          "text": "# 以下是语法速查，各对象须已存在，不要整块直接执行\nstat logs/app.log\ncp -i logs/app.log work/app.log      # 覆盖前询问\ncp -a logs archive/logs-copy        # 保留属性复制目录，先核对目标层级\nmv -i work/notes.txt work/notes.done # 移动或改名\nln -s ../logs/app.log work/current  # 相对目标以链接目录为基准\nfind . -type f -name '*.log' -print\nfind . -type f -mtime +7 -print     # 满 8 个 24 小时段及以上\nfind . -type f -size +10M -print    # 逻辑大小超过 10 MiB\nfind . -type f -name '*.log' -exec ls -lh {} +"
+        },
+        {
+          "type": "text",
+          "text": "touch 不会清空已有文件；> 会覆盖写入，>> 才是追加。find 的文件名模式加引号。rmdir 只删除空目录；rm 删除前检查明确名单。跨文件系统 mv 涉及复制，需确认目标空间。文件的业务日期、修改时间和归档日期不是同一个概念。"
+        },
+        {
+          "type": "heading",
+          "text": "日志筛选与计数"
+        },
+        {
+          "type": "code",
+          "text": "less logs/app.log                        # /ERROR 搜索，q 退出\ngrep -inE 'error|warn' logs/app.log       # 忽略大小写、行号、扩展正则\ngrep -Fn 'retry OK' logs/app.log          # 固定字符串\ngrep -n -C 1 timeout logs/app.log         # 上下文各一行\nsed -n '2,3p' logs/app.log                # 只读打印，不修改文件\nawk '{print $1}' logs/app.log | sort | uniq -c\n\ntail -n 2 logs/app.log | grep -n ERROR    # 最后两行中的错误\ngrep -n ERROR logs/app.log | tail -n 2    # 全文最后两条错误"
+        },
+        {
+          "type": "text",
+          "text": "grep -c 统计匹配行；grep -o ERROR 文件 | wc -l 统计 ERROR 出现次数。先 tail 再 grep 时行号基于裁剪后的输入。tail -n +2 从第二行开始，tail -n 2 取末尾两行。GNU tail -F 按名称跟随并重试，适合改名重建的日志；-f 默认跟随文件描述符。"
+        },
+        {
+          "type": "heading",
+          "text": "Vim、传输与恢复"
+        },
+        {
+          "type": "text",
+          "text": "Vim：Esc 回普通模式；i/a/A/o 选择输入位置；gg/G 跳首尾；/关键词 后用 n/N 移动；yy/p 复制粘贴；u 撤销。:%s/旧/新/gc 逐项确认全文替换。:wq 保存退出，:q! 放弃未保存修改。保存失败先查只读标记、父目录、权限和空间；交换文件提示先核实编辑会话。"
+        },
+        {
+          "type": "code",
+          "text": "# 传输语法，ops@host 替换为获准访问的主机\nscp -P 22 ./report.txt ops@host:/home/ops/\nscp -P 22 ops@host:/home/ops/report.txt ./report.downloaded.txt\n\n# 以下使用已存在的 logs 与 archive，work/restore 为新的空目录\ntar -czf archive/logs.tar.gz logs        # 创建 gzip 归档\ntar -tzf archive/logs.tar.gz             # 先检查清单\nmkdir work/restore\ntar -xzf archive/logs.tar.gz -C work/restore\ncmp logs/app.log work/restore/logs/app.log && echo OK"
+        },
+        {
+          "type": "text",
+          "text": "scp 先看源、目标判断方向；SFTP 中 lpwd/lcd 是本机，pwd/cd 是远端，put 上传、get 下载。tar 是归档，gzip/bzip2/xz 是压缩；先检查成员路径，再恢复到独立目录。归档存在不足以验收，恢复内容也要比对。"
+        },
+        {
+          "type": "heading",
+          "text": "账号与组"
+        },
+        {
+          "type": "code",
+          "text": "getent passwd opsdemo       # 账号记录\ngetent group opslab         # 组记录\nid opsdemo                  # 该账号当前组配置\nid                          # 当前会话继承的组\nsudo passwd -S opsdemo      # 密码状态，避免展示 shadow 内容\nsudo chage -l opsdemo       # 密码时效\nsudo -l                     # 当前 sudo 授权"
+        },
+        {
+          "type": "text",
+          "text": "独立实验中 useradd -m -s /bin/bash opsdemo 创建家目录并指定 Shell；passwd 交互设置密码。usermod -aG opslab opsdemo 追加附加组，单独 -G 可能替换原附加组列表。加组后核验新会话，旧终端不一定更新。-g 是主组。getent group 的成员列表未必列出以该组为主组的用户。"
+        },
+        {
+          "type": "heading",
+          "text": "权限、umask 与 ACL"
+        },
+        {
+          "type": "code",
+          "text": "namei -l /path/to/file             # 逐级检查父目录\nstat -c '%A %a %U:%G %n' /path/to/file\ngetfacl /path/to/file              # 看 ACL、mask 和 effective\numask\n\n# 下列是独立变更示例，仅用于自己拥有的测试文件\nchmod 640 work/app.log             # 属主读写、组只读\nchmod 750 work                    # 属主 rwx、组 r-x\nsetfacl -m u:opsdemo:r-- work/app.log\ngetfacl work/app.log               # 修改后复核有效授权\nsetfacl -x u:opsdemo work/app.log   # 撤销本次命名用户条目"
+        },
+        {
+          "type": "text",
+          "text": "文件 r/w/x 对应读、写、执行；目录 r 是列名，x 是穿过和搜索，w 配合 x 允许变更目录项。删除还受 sticky 等约束。私有实验根目录可能挡住内部文件访问，不能只改文件权限。无默认 ACL 时常规文件以 666、目录以 777 屏蔽 umask；027 常得到 640/750。setgid 继承目录属组，不自动给组写权限。"
+        },
+        {
+          "type": "text",
+          "text": "chown 用户:组 改归属，chgrp 只改组。ACL mask 限制命名用户、属组和命名组的有效权限；默认 ACL 影响新对象，不补已有文件。验证使用目标普通账号，并区分 sudo 执行失败与权限不满足。"
+        },
+        {
+          "type": "heading",
+          "text": "软件包与来源"
+        },
+        {
+          "type": "code",
+          "text": "# Rocky / CentOS Stream\nrpm -q lsof\ndnf info lsof\ndnf provides '*/lsof'\ndnf --assumeno install lsof     # 拒绝确认，预览事务\n\n# Ubuntu\napt-cache policy lsof\ndpkg -L coreutils\napt-get -s install lsof        # 模拟安装\n\n# 安装后核验当前终端\ncommand -v lsof\nlsof -v"
+        },
+        {
+          "type": "text",
+          "text": "先用 /etc/os-release 选包管理工具。RPM/dpkg 侧重本地包数据库，DNF/APT 结合仓库处理依赖。刷新元数据不等于升级软件。包已安装、命令可执行、服务正常是三项检查。安装或卸载前检查整个事务及来源，签名问题不通过关闭校验解决。"
+        },
+        {
+          "type": "heading",
+          "text": "systemd 与 crontab"
+        },
+        {
+          "type": "code",
+          "text": "systemctl list-unit-files --type=service\nsystemctl status sshd --no-pager   # 服务名以本机为准\nsystemctl is-active sshd           # 当前状态\nsystemctl is-enabled sshd          # 启用关系\nsystemctl cat sshd\njournalctl -u sshd -b -n 50 --no-pager\nsystemctl --failed\ncrontab -l"
+        },
+        {
+          "type": "text",
+          "text": "start/restart 改当前运行，enable 管启动关系；enabled 不保证当前 active。reload 用于支持重读配置的服务；daemon-reload 让 systemd 重读单元定义，不代替应用配置重载。先检查语法，再按需变更并复查请求。"
+        },
+        {
+          "type": "code",
+          "text": "# 下面是一条用户 crontab 内容，需在 crontab -e 中添加\n# 分 时 日 月 周，后面不加用户名；先核对 date 的路径\n*/5 * * * * /usr/bin/date >> \"$HOME/ops-cron.log\" 2>&1"
+        },
+        {
+          "type": "text",
+          "text": "任务排查顺序：cron/crond 服务、时区、运行用户、绝对路径、权限、环境变量、输出。日与周同时限制时，常见实现按任一满足触发。清除自己的一条任务用 crontab -e，crontab -r 会删整份任务表。"
+        },
+        {
+          "type": "heading",
+          "text": "网络、监听与防火墙"
+        },
+        {
+          "type": "code",
+          "text": "ip -br link\nip -br addr\nip route\nnmcli connection show --active    # 仅用于 NetworkManager 环境\nresolvectl status                 # 仅用于 systemd-resolved 环境\ngetent hosts example.com\nsudo ss -lntp 'sport = :8080'      # 核实监听地址和进程\ncurl -i --max-time 5 http://127.0.0.1:8080/\nsudo firewall-cmd --get-active-zones\nsudo firewall-cmd --zone=public --list-all  # public 换成实际区域"
+        },
+        {
+          "type": "text",
+          "text": "排查顺序：链路 → 地址 → 路由 → 解析 → 应用。监听只绑定 127.0.0.1 时，远端通常不能直接访问。ping 不证明业务端口可用；HTTP 404/500 已是应用响应。firewalld 运行时与永久配置分开，放行前明确协议、端口、来源，不能只凭一条 query-port 断定完整策略。"
+        },
+        {
+          "type": "text",
+          "text": "NetworkManager 的接口与连接配置不同；Ubuntu Netplan 修改前查已有 YAML 和后端。netplan generate 生成配置，try 试应用并等待确认，apply 直接应用；try 回退后仍须验证实际状态。网络变更保留控制台、原配置和远程验证会话。192.0.2.0/24 仅供文档示例。"
+        },
+        {
+          "type": "heading",
+          "text": "进程、CPU 与内存"
+        },
+        {
+          "type": "code",
+          "text": "pgrep -a -x sshd\nps -eo pid,ppid,user,stat,%cpu,%mem,comm --sort=-%cpu | head -n 11\nuptime\nnproc\ntop -b -n 2 -d 1\nfree -h\nvmstat 1 5"
+        },
+        {
+          "type": "text",
+          "text": "top：1 分核、P/M/T 排序、H 线程、c 命令行、q 退出。负载不等于 CPU 利用率；单核瓶颈可能被整机平均值掩盖。ps 的 CPU 统计区间与 top 不同。内存看 available 和趋势，Swap 占用不等于持续换页，结合 vmstat 后续样本的 si/so 判断。"
+        },
+        {
+          "type": "text",
+          "text": "PID 会复用，发信号前重新核实身份与命令。TERM 允许清理，KILL 无法被进程捕获；STOP/CONT 暂停和继续；HUP 行为取决于应用。systemd 管理的服务按服务流程处置。R/S/D/T/Z 分别关注运行、睡眠、不可中断等待、停止、僵尸及其持续时间。"
+        },
+        {
+          "type": "heading",
+          "text": "磁盘、后台任务与主机名"
+        },
+        {
+          "type": "code",
+          "text": "df -hT /var/log\ndf -i /var/log\nsudo du -hxd1 /var/log | sort -hr | head -n 6\nsudo lsof +L1                 # 已删除但仍打开的文件\njobs -l                       # 仅属于当前 Shell\nscreen -ls                    # 已安装 screen 时查询会话\nhostname\nhostnamectl status\ngetent hosts \"$(hostname)\""
+        },
+        {
+          "type": "text",
+          "text": "容量、inode、目录大小是不同指标。目录变小而 df 未降，检查挂载范围、权限、采样时间和打开引用。nohup 处理挂断，& 异步运行，$! 立即记录最近后台 PID；这些不替代服务管理器。screen 暂时分离与 exit 结束会话不同。改主机名不会自动更新 DNS、监控和资产记录。"
+        },
+        {
+          "type": "heading",
+          "text": "验收清单"
+        },
+        {
+          "type": "text",
+          "text": "文件：范围明确，内容可比对，备份可恢复。\n权限：同时验证路径通行、文件权限、ACL 与目标账号会话。\n服务：状态、日志、监听、本机及远端请求相互印证。\n资源：连续采样，核对统计范围，结合业务表现。\n变更：记录原值和恢复方式，处理后使用相同检查命令复核。"
+        }
+      ]
     }
   ]
 }
