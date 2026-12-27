@@ -43,6 +43,8 @@ const tracks = [
 ] as const;
 
 export function topic(post: Post) {
+  // An explicit topic keeps independent summaries out of numbered courses.
+  if (post.data.topic) return post.data.topic;
   return courseOf(post) ?? tracks.find(([, pattern]) => pattern.test(post.data.title))?.[0] ?? post.data.category;
 }
 
